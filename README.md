@@ -1,10 +1,10 @@
-<p align="center"><img src="docs/assets/banner.svg" alt="NOVA — a personal AI assistant that asks before it acts" width="100%" /></p>
+<p align="center"><img src="docs/assets/banner.svg" alt="EVA — a personal AI assistant that asks before it acts" width="100%" /></p>
 
-NOVA is a full-stack personal assistant. It turns conversations into tasks, reminders and answers, remembers what matters, and uses connected services through MCP — but **nothing changes without the user's approval**, every action is recorded, and conversations marked _local only_ never leave the machine.
+EVA is a full-stack personal assistant. It turns conversations into tasks, reminders and answers, remembers what matters, and uses connected services through MCP — but **nothing changes without the user's approval**, every action is recorded, and conversations marked _local only_ never leave the machine.
 
-It is a working prototype built to explore one question: what does an AI agent need before you can trust it with your data and your accounts? Inside the app, the assistant is called **EVA**.
+It is a working prototype built to explore one question: what does an AI agent need before you can trust it with your data and your accounts? The code and parts of the interface still use the project's working name, **NOVA** (for example the "Hey NOVA" wake word and `NOVA_*` settings).
 
-<p align="center"><img src="docs/screenshots/overview.png" alt="NOVA's Overview: greeting, assistant state, today's brief, Action Center, planning and the assistant panel" width="100%" /></p>
+<p align="center"><img src="docs/screenshots/overview.png" alt="EVA's Overview: greeting, assistant state, today's brief, Action Center, planning and the assistant panel" width="100%" /></p>
 
 <table>
 <tr>
@@ -83,9 +83,9 @@ A read tool (`list_tasks`, `get_calendar_events`) runs immediately and its outpu
 ## Design decisions
 
 - **Enforce privacy where it cannot be bypassed.** The UI hides cloud models in local-only chats, but the guarantee comes from the server and the database: the provider registry refuses cloud providers for those conversations, a CHECK constraint rejects the combination, and a trigger rejects cloud-generated messages. Tests use a spy provider to assert the cloud is never called, including after errors, retries and cancellation.
-- **Approval is the default for anything that changes data.** Tools declare a risk level; only `read` runs without the user. Two opt-in autonomy settings let NOVA save memories, or create tasks and reminders, without asking: additive changes only, each one undoable, at most 5 per reply.
+- **Approval is the default for anything that changes data.** Tools declare a risk level; only `read` runs without the user. Two opt-in autonomy settings let EVA save memories, or create tasks and reminders, without asking: additive changes only, each one undoable, at most 5 per reply.
 - **Treat tool output as untrusted.** MCP and calendar content is passed to the model as data, never as instructions; tool arguments are validated with Zod; remote MCP servers must be HTTPS on a public host.
-- **Send fewer tools, not all of them.** Big MCP servers can add tens of thousands of tokens of tool definitions per message. NOVA ranks tools by word overlap with the recent questions (with synonyms such as "blocked" → issue status) and offers at most 40.
+- **Send fewer tools, not all of them.** Big MCP servers can add tens of thousands of tokens of tool definitions per message. EVA ranks tools by word overlap with the recent questions (with synonyms such as "blocked" → issue status) and offers at most 40.
 - **One process, honestly documented.** Rate limits, in-flight generations and the reminder scheduler live in memory. That is fine for a personal assistant and is called out as a limitation, not hidden.
 
 ## Tech stack
@@ -138,7 +138,7 @@ docs/GUIDE.md   Full engineering guide: every feature, setting and limitation
 
 - Single API process: rate limits, in-flight replies and the scheduler are in memory.
 - Conversations are stored unencrypted in your PostgreSQL database; connection tokens are encrypted (AES-256-GCM).
-- "Local" means the Ollama server on this machine; NOVA cannot verify what that process does with data.
+- "Local" means the Ollama server on this machine; EVA cannot verify what that process does with data.
 - Voice recognition has been verified with a real microphone only in Chrome on Windows.
 - The desktop layout is tuned for Segoe UI (Windows). With other system fonts the Overview cards can scroll by a few pixels at 1440 × 900.
 - Not deployed anywhere; built and tested as a local application.
