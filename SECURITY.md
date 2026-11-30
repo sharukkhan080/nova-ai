@@ -9,7 +9,7 @@ Please do not open a public issue. Use GitHub's private vulnerability reporting 
 
 ## Security model
 
-| Concern            | How EVA handles it                                                                                                                         |
+| Concern            | How EVA handles it                                                                                                                          |
 | ------------------ | ------------------------------------------------------------------------------------------------------------------------------------------- |
 | Accounts           | Argon2 password hashing; server-side sessions in an `httpOnly`, `SameSite=Lax` cookie; CSRF token on every write; login rate limiting       |
 | Data isolation     | Every query is scoped to the session's user; database triggers reject cross-user ownership on memories and tasks                            |
