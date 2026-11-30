@@ -1,0 +1,79 @@
+// Sign in / sign up: the EVA welcome on the left, the form on a glass card on
+// the right (stacked on mobile).
+:host {
+  display: grid;
+  grid-template-columns: minmax(0, 1.1fr) minmax(0, 1fr);
+  align-items: stretch;
+  gap: var(--nova-space-6);
+  width: min(100%, 980px);
+}
+
+.auth-page {
+  display: grid;
+  align-content: center;
+  border-color: rgb(var(--nova-accent-2-rgb) / 40%);
+  background: linear-gradient(
+    160deg,
+    rgb(var(--nova-surface-rgb) / 92%),
+    rgb(var(--nova-bg-elevated-rgb) / 88%)
+  );
+  box-shadow: var(--nova-glow-card);
+
+  .nova-card-header {
+    display: block;
+    padding: var(--nova-space-6) var(--nova-space-6) var(--nova-space-2);
+    border-bottom: 0;
+
+    h2 {
+      font-size: 1.5rem;
+      font-weight: 700;
+      letter-spacing: 0;
+      text-transform: none;
+    }
+  }
+
+  .nova-card-body {
+    padding: var(--nova-space-4) var(--nova-space-6) var(--nova-space-6);
+  }
+
+  .nova-alert {
+    margin-bottom: var(--nova-space-4);
+  }
+
+  input {
+    min-height: 44px;
+    border-color: rgb(var(--nova-accent-2-rgb) / 30%);
+    background: rgb(var(--nova-bg-rgb) / 55%);
+  }
+
+  input:focus {
+    border-color: var(--nova-accent);
+    box-shadow: var(--nova-glow-sm);
+  }
+
+  .nova-button.primary {
+    min-height: 44px;
+    border: 0;
+    background: linear-gradient(90deg, var(--nova-accent), var(--nova-blue));
+    font-weight: 600;
+  }
+}
+
+.sub {
+  margin: var(--nova-space-1) 0 0;
+  color: var(--nova-text-muted);
+  font-size: 0.85rem;
+}
+
+.switch {
+  margin: var(--nova-space-4) 0 0;
+  font-size: 0.9rem;
+  text-align: center;
+}
+
+@media (max-width: 899.98px) {
+  :host {
+    grid-template-columns: minmax(0, 1fr);
+    gap: var(--nova-space-4);
+  }
+}

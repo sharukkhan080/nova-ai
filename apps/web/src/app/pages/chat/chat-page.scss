@@ -1,0 +1,454 @@
+// The command center grid (cards + assistant panel) lives in
+// styles/_command-center.scss; this file lays out the assistant panel itself:
+// header, scrolling conversation, and the command bar at the bottom.
+:host {
+  display: flex;
+  flex: 1;
+  width: 100%;
+  min-height: 0;
+}
+
+.panel nova-command-panel {
+  padding: var(--nova-space-3);
+}
+
+// --- Panel header: EVA Assistant, the conversation, then its controls --------------
+
+// Row 1: EVA with its live state, then the buttons. Row 2: this conversation.
+.topline {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--nova-space-1);
+  padding: 0 0 var(--nova-space-3);
+  border-bottom: 1px solid var(--nova-hud-line);
+}
+
+.face {
+  flex: none;
+  width: 36px;
+  height: 36px;
+  margin-right: var(--nova-space-2);
+  border-radius: 50%;
+  box-shadow: 0 0 0 0 rgb(var(--nova-accent-rgb) / 0%);
+  transition: box-shadow 0.3s var(--nova-ease);
+
+  &[data-phase='listening'],
+  &[data-phase='speaking'],
+  &[data-phase='responding'] {
+    animation: face-pulse 1.6s ease-in-out infinite;
+  }
+
+  &[data-phase='thinking'] {
+    box-shadow: 0 0 14px 2px rgb(var(--nova-accent-2-rgb) / 55%);
+  }
+}
+
+@keyframes face-pulse {
+  50% {
+    box-shadow: 0 0 16px 3px rgb(var(--nova-accent-rgb) / 55%);
+  }
+}
+
+.topline .nova-icon-button {
+  width: 30px;
+  height: 30px;
+}
+
+.kebab {
+  stroke-width: 3.2;
+}
+
+.who {
+  display: grid;
+  flex: 1;
+  min-width: 0;
+  line-height: 1.2;
+
+  .name {
+    font-size: 1rem;
+    font-weight: 650;
+    letter-spacing: 0.08em;
+  }
+
+  .state {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    color: var(--nova-text-muted);
+    font-size: 0.72rem;
+
+    i {
+      width: 7px;
+      height: 7px;
+      border-radius: 50%;
+      background: var(--nova-success);
+      box-shadow: 0 0 8px rgb(var(--nova-success-rgb) / 70%);
+    }
+
+    &[data-phase='listening'] i,
+    &[data-phase='speaking'] i,
+    &[data-phase='responding'] i {
+      background: var(--nova-accent);
+      box-shadow: 0 0 8px rgb(var(--nova-accent-rgb) / 80%);
+    }
+
+    &[data-phase='thinking'] i {
+      background: var(--nova-accent-2);
+      box-shadow: 0 0 8px rgb(var(--nova-accent-2-rgb) / 80%);
+    }
+
+    &[data-phase='error'] i {
+      background: var(--nova-warning);
+      box-shadow: none;
+    }
+  }
+}
+
+.context {
+  display: flex;
+  flex-basis: 100%;
+  align-items: center;
+  gap: var(--nova-space-2);
+  min-width: 0;
+  margin-top: var(--nova-space-2);
+
+  h2 {
+    flex: 1;
+    min-width: 0;
+    margin: 0;
+    overflow: hidden;
+    color: var(--nova-text);
+    font-size: 0.82rem;
+    font-weight: 500;
+    white-space: nowrap;
+    text-overflow: ellipsis;
+  }
+
+  .model {
+    flex: none;
+    max-width: 40%;
+    overflow: hidden;
+    color: var(--nova-text-muted);
+    font-size: 0.68rem;
+    white-space: nowrap;
+    text-overflow: ellipsis;
+  }
+}
+
+.privacy {
+  flex: none;
+  padding: 1px var(--nova-space-2);
+  border-radius: var(--nova-radius-pill);
+  background: rgb(var(--nova-warning-rgb) / 15%);
+  color: var(--nova-warning);
+  font-size: 0.64rem;
+  font-weight: 600;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+
+  &.local {
+    background: rgb(var(--nova-success-rgb) / 14%);
+    color: var(--nova-success);
+  }
+}
+
+// --- Body: notices, options, the conversation or the setup --------------------------
+
+.body {
+  // Scroll containers are also the containing block: absolutely positioned
+  // descendants (screen-reader labels) would otherwise extend the page's
+  // scroll height and make the whole page scroll.
+  position: relative;
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  gap: var(--nova-space-3);
+  min-height: 0;
+  overflow-y: auto;
+  padding-top: var(--nova-space-3);
+}
+
+.banner {
+  margin: 0;
+}
+
+.options {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  gap: var(--nova-space-3);
+  padding: var(--nova-space-3);
+  border: 1px solid var(--nova-glass-border);
+  border-radius: var(--nova-radius-lg);
+  background: var(--nova-glass);
+}
+
+.controls {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--nova-space-3);
+}
+
+.toggle {
+  display: flex;
+  align-items: center;
+  gap: var(--nova-space-1);
+  color: var(--nova-text-muted);
+  font-size: 0.8rem;
+  cursor: pointer;
+}
+
+.tools-note {
+  font-size: 0.75rem;
+}
+
+.consent p {
+  margin: var(--nova-space-2) 0;
+}
+
+.always {
+  display: flex;
+  gap: var(--nova-space-2);
+  align-items: center;
+  margin: var(--nova-space-2) 0;
+  font-size: 0.8rem;
+  cursor: pointer;
+}
+
+.consent-buttons,
+.notices {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--nova-space-2);
+}
+
+.thread {
+  flex: 1;
+  min-height: 0;
+}
+
+.center {
+  flex: 1;
+  margin: var(--nova-space-4) 0;
+  text-align: center;
+}
+
+// The default welcome from EVA (shown, never sent or saved).
+.welcome {
+  display: grid;
+  grid-template-columns: 34px minmax(0, 1fr);
+  align-items: end;
+  gap: var(--nova-space-2);
+
+  .face {
+    width: 34px;
+    height: 34px;
+    margin: 0;
+  }
+
+  .bubble {
+    padding: var(--nova-space-2) var(--nova-space-3);
+    border: 1px solid var(--nova-glass-border);
+    border-radius: var(--nova-radius-lg) var(--nova-radius-lg) var(--nova-radius-lg) 4px;
+    background: rgb(var(--nova-surface-rgb) / 80%);
+    font-size: 0.84rem;
+    line-height: 1.5;
+  }
+
+  p {
+    margin: 0;
+  }
+}
+
+// New conversation: privacy and model in one compact row.
+.setup {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--nova-space-2);
+  margin-top: auto;
+}
+
+.privacy-choice {
+  display: flex;
+  align-items: stretch;
+  box-sizing: border-box;
+  min-height: 34px; // as tall as the model pill beside it
+  margin: 0;
+  padding: 2px;
+  border: 1px solid var(--nova-glass-border);
+  border-radius: var(--nova-radius-pill);
+
+  label {
+    display: flex;
+    align-items: center;
+    gap: var(--nova-space-1);
+    padding: 2px var(--nova-space-3);
+    border-radius: var(--nova-radius-pill);
+    font-size: 0.78rem;
+    cursor: pointer;
+  }
+
+  label:has(input:checked) {
+    background: rgb(var(--nova-accent-rgb) / 16%);
+  }
+}
+
+.note {
+  flex-basis: 100%;
+  margin: 0;
+  font-size: 0.72rem;
+}
+
+// --- Assistant view, nothing said yet: EVA in the middle, the composer under her --------
+
+.cc-panel.hero {
+  // Centred when it fits; from the top (scrolling, with a slim bar) when it does not.
+  justify-content: safe center;
+  overflow-y: auto;
+  scrollbar-width: thin;
+  scrollbar-color: rgb(var(--nova-accent-rgb) / 25%) transparent;
+
+  // Only the buttons, on the right; EVA's name and state are in the welcome.
+  .topline {
+    align-self: flex-end;
+    padding: 0;
+    border: 0;
+
+    .face,
+    .who,
+    .context {
+      display: none;
+    }
+  }
+
+  // The welcome, then the composer, then the privacy and model choice (quieter).
+  .body {
+    display: contents;
+  }
+
+  .hello {
+    order: 1;
+  }
+
+  .composer-area {
+    order: 2;
+    width: min(100%, 720px);
+    margin: var(--nova-space-3) auto 0;
+  }
+
+  .setup {
+    order: 3;
+    justify-content: center;
+    margin-top: var(--nova-space-4);
+    opacity: 0.8;
+    transition: opacity 0.2s var(--nova-ease);
+
+    &:hover,
+    &:focus-within {
+      opacity: 1;
+    }
+  }
+
+  .note {
+    text-align: center;
+  }
+
+  // Suggestions under the composer, centred; the tools hint is in the setup note.
+  .suggestions {
+    order: 1;
+    justify-content: center;
+
+    .hint {
+      display: none;
+    }
+  }
+
+  .voice-dock,
+  .dock-wake {
+    order: 2;
+  }
+}
+
+.hello {
+  display: grid;
+  justify-items: center;
+  gap: var(--nova-space-2);
+  padding-bottom: var(--nova-space-2);
+  text-align: center;
+
+  .hello-orb {
+    width: 200px;
+    height: 200px;
+    margin-bottom: var(--nova-space-2);
+  }
+
+  h1 {
+    margin: 0;
+    background: linear-gradient(90deg, var(--nova-text) 30%, var(--nova-accent) 100%);
+    background-clip: text;
+    color: transparent;
+    font-size: clamp(1.8rem, 3.4vw, 2.6rem);
+    font-weight: 650;
+    letter-spacing: -0.01em;
+    line-height: 1.15;
+  }
+
+  .ask {
+    margin: 0;
+    color: var(--nova-text);
+    font-size: 1.1rem;
+    opacity: 0.85;
+  }
+
+  .day {
+    max-width: 560px;
+    margin: 0;
+    color: var(--nova-text-muted);
+    font-size: 0.86rem;
+    line-height: 1.5;
+  }
+}
+
+// Laptop and 1080p screens (browser chrome included) leave about 900 px.
+@media (max-height: 940px) {
+  .hello .hello-orb {
+    width: 164px;
+    height: 164px;
+  }
+}
+
+@media (max-height: 760px), (max-width: 599.98px) {
+  .hello .hello-orb {
+    width: 140px;
+    height: 140px;
+  }
+}
+
+// --- Command bar ------------------------------------------------------------------------
+
+.composer-area {
+  display: grid;
+  gap: var(--nova-space-2);
+  padding: var(--nova-space-3) 0 0;
+}
+
+.suggestions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--nova-space-1) var(--nova-space-2);
+
+  .nova-chip {
+    min-height: 28px;
+    padding: 2px var(--nova-space-3);
+    font-size: 0.74rem;
+  }
+
+  .hint {
+    flex-basis: 100%;
+    margin: 0;
+    font-size: 0.72rem;
+  }
+}

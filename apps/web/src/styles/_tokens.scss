@@ -1,0 +1,99 @@
+// EVA design tokens — the command-center theme: near-black canvas, deep
+// navy/purple glass surfaces, luminous cyan as the primary "presence" accent
+// and violet as the secondary accent. Components consume these custom
+// properties only: no colour literals anywhere else (enforced by
+// scripts/design-tokens.test.mjs). Each colour also has an `-rgb` triplet so
+// translucent variants are written as `rgb(var(--nova-accent-rgb) / 12%)`.
+:root {
+  color-scheme: dark;
+
+  // Canvas and surfaces
+  --nova-bg-rgb: 6 8 26;
+  --nova-bg: rgb(var(--nova-bg-rgb));
+  --nova-bg-elevated-rgb: 12 13 40;
+  --nova-bg-elevated: rgb(var(--nova-bg-elevated-rgb));
+  --nova-surface-rgb: 20 20 58;
+  --nova-surface: rgb(var(--nova-surface-rgb) / 70%);
+  --nova-navy-rgb: 14 22 56;
+
+  // Text
+  --nova-text-rgb: 232 240 255;
+  --nova-text: rgb(var(--nova-text-rgb));
+  --nova-muted-rgb: 152 164 200;
+  --nova-text-muted: rgb(var(--nova-muted-rgb));
+
+  // Accents: cyan (primary presence) and violet (secondary)
+  --nova-accent-rgb: 94 231 255;
+  --nova-accent: rgb(var(--nova-accent-rgb));
+  --nova-accent-hover: rgb(160 242 255);
+  --nova-accent-glow: rgb(var(--nova-accent-rgb) / 35%);
+  --nova-accent-2-rgb: 167 139 250;
+  --nova-accent-2: rgb(var(--nova-accent-2-rgb));
+
+  // Extra hues for colour-coded icons (rows, tiles and cards)
+  --nova-pink-rgb: 244 114 182;
+  --nova-pink: rgb(var(--nova-pink-rgb));
+  --nova-blue-rgb: 96 165 250;
+  --nova-blue: rgb(var(--nova-blue-rgb));
+  --nova-indigo-rgb: 99 102 241;
+  --nova-indigo: rgb(var(--nova-indigo-rgb));
+
+  --nova-border: rgb(var(--nova-accent-2-rgb) / 22%);
+  --nova-border-strong: rgb(var(--nova-accent-rgb) / 45%);
+
+  // Glass, HUD lines and glow (restrained)
+  --nova-glass: rgb(var(--nova-surface-rgb) / 58%);
+  --nova-glass-border: rgb(var(--nova-accent-2-rgb) / 26%);
+  --nova-hud-line: rgb(var(--nova-accent-rgb) / 22%);
+  --nova-glow-sm: 0 0 12px rgb(var(--nova-accent-rgb) / 22%);
+  --nova-glow-md: 0 0 28px rgb(var(--nova-accent-rgb) / 28%);
+  --nova-glow-violet: 0 0 32px rgb(var(--nova-accent-2-rgb) / 30%);
+  --nova-glow-card:
+    0 0 0 1px rgb(var(--nova-accent-2-rgb) / 10%), 0 12px 36px rgb(var(--nova-indigo-rgb) / 16%);
+
+  // Status
+  --nova-success-rgb: 61 220 151;
+  --nova-success: rgb(var(--nova-success-rgb));
+  --nova-warning-rgb: 245 185 66;
+  --nova-warning: rgb(var(--nova-warning-rgb));
+  --nova-danger-rgb: 255 108 134;
+  --nova-danger: rgb(var(--nova-danger-rgb));
+
+  // Shape and spacing
+  --nova-radius-sm: 6px;
+  --nova-radius-md: 12px;
+  --nova-radius-lg: 18px;
+  --nova-radius-pill: 999px;
+  --nova-space-1: 4px;
+  --nova-space-2: 8px;
+  --nova-space-3: 12px;
+  --nova-space-4: 16px;
+  --nova-space-6: 24px;
+  --nova-space-8: 32px;
+
+  // Layout
+  --nova-rail-width: 76px;
+  --nova-panel-width: 380px;
+  --nova-mobile-nav-height: 64px;
+  --nova-column-width: 760px;
+
+  // Type: system fonts only (no external font downloads)
+  --nova-font-sans: 'Segoe UI', system-ui, -apple-system, Roboto, sans-serif;
+  --nova-font-mono: ui-monospace, 'Cascadia Code', Consolas, monospace;
+
+  // Motion
+  --nova-ease: cubic-bezier(0.4, 0, 0.2, 1);
+
+  /* EVA's moods (the orb's props by the time of day) and its sleepy face. */
+  --nova-mood-eye-rgb: 94 231 255;
+  --nova-mood-z-rgb: 155 232 255;
+  --nova-mood-face-rgb: 5 5 15;
+  --nova-mood-shade-rgb: 0 0 0;
+  --nova-mood-light-rgb: 255 255 255;
+  --nova-mood-water-rgb: 56 189 248;
+  --nova-mood-deep-water-rgb: 14 116 220;
+  --nova-mood-sunset-rgb: 251 146 60;
+  --nova-mood-rose-rgb: 244 63 94;
+  --nova-mood-sun-rgb: 253 224 71;
+  --nova-mood-note-rgb: 196 181 253;
+}

@@ -1,0 +1,301 @@
+// Reusable building blocks (cards, forms, buttons, alerts) shared by all pages.
+// They consume the design tokens only, so the theme is changed in one place (_tokens.scss).
+
+.nova-card {
+  border: 1px solid var(--nova-glass-border);
+  border-radius: var(--nova-radius-lg);
+  background: linear-gradient(
+    160deg,
+    rgb(var(--nova-surface-rgb) / 92%),
+    rgb(var(--nova-bg-elevated-rgb) / 88%)
+  );
+  box-shadow: var(--nova-glow-card);
+}
+
+// Card title row: an optional coloured icon (.cc-ico), the title and its
+// subtitle, then actions on the right.
+.nova-card-header {
+  display: flex;
+  align-items: center;
+  gap: var(--nova-space-3);
+  padding: var(--nova-space-3) var(--nova-space-4);
+  border-bottom: 1px solid rgb(var(--nova-accent-2-rgb) / 14%);
+
+  h2 {
+    flex: 1;
+    margin: 0;
+    color: var(--nova-text);
+    font-size: 1rem;
+    font-weight: 600;
+  }
+
+  .sub {
+    margin: 0;
+    color: var(--nova-text-muted);
+    font-size: 0.74rem;
+  }
+}
+
+.nova-card-body {
+  padding: var(--nova-space-4);
+}
+
+.nova-form {
+  display: grid;
+  gap: var(--nova-space-4);
+}
+
+.nova-field {
+  display: grid;
+  gap: var(--nova-space-1);
+
+  label {
+    font-size: 0.8rem;
+    letter-spacing: 0.05em;
+    color: var(--nova-text-muted);
+  }
+
+  input {
+    width: 100%;
+  }
+
+  .hint {
+    font-size: 0.75rem;
+    color: var(--nova-text-muted);
+  }
+
+  .error {
+    font-size: 0.8rem;
+    color: var(--nova-danger);
+  }
+}
+
+.nova-button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: var(--nova-space-2);
+  padding: var(--nova-space-2) var(--nova-space-4);
+  border: 1px solid var(--nova-border-strong);
+  border-radius: var(--nova-radius-sm);
+  background: transparent;
+  color: var(--nova-accent);
+  font: inherit;
+  font-size: 0.9rem;
+  cursor: pointer;
+
+  &:hover:not(:disabled) {
+    background: rgb(var(--nova-accent-rgb) / 10%);
+  }
+
+  &:disabled {
+    opacity: 0.6;
+    cursor: progress;
+  }
+
+  &.primary {
+    background: var(--nova-accent);
+    border-color: var(--nova-accent);
+    color: var(--nova-bg);
+    font-weight: 600;
+
+    &:hover:not(:disabled) {
+      background: var(--nova-accent-hover);
+    }
+  }
+
+  &.small {
+    padding: var(--nova-space-1) var(--nova-space-3);
+    font-size: 0.8rem;
+  }
+
+  &.danger {
+    border-color: rgb(var(--nova-danger-rgb) / 50%);
+    color: var(--nova-danger);
+  }
+}
+
+.nova-alert {
+  margin: 0;
+  padding: var(--nova-space-3);
+  border: 1px solid;
+  border-radius: var(--nova-radius-sm);
+  font-size: 0.9rem;
+
+  &.error {
+    border-color: rgb(var(--nova-danger-rgb) / 45%);
+    background: rgb(var(--nova-danger-rgb) / 8%);
+    color: var(--nova-danger);
+  }
+
+  &.info {
+    border-color: var(--nova-border-strong);
+    background: rgb(var(--nova-accent-rgb) / 8%);
+    color: var(--nova-text);
+  }
+}
+
+.nova-link {
+  color: var(--nova-accent);
+}
+
+.nova-muted {
+  color: var(--nova-text-muted);
+}
+
+// Visually hidden, still announced by screen readers.
+.sr-only {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  margin: -1px;
+  padding: 0;
+  overflow: hidden;
+  clip: rect(0 0 0 0);
+  white-space: nowrap;
+  border: 0;
+}
+
+// --- Command-center building blocks ------------------------------------------------
+
+// Round icon-only button; always give it an accessible name (aria-label or hidden text).
+.nova-icon-button {
+  display: inline-grid;
+  place-items: center;
+  width: 40px;
+  height: 40px;
+  padding: 0;
+  border: 1px solid var(--nova-glass-border);
+  border-radius: 50%;
+  background: rgb(var(--nova-surface-rgb) / 60%);
+  color: var(--nova-text);
+  cursor: pointer;
+  transition:
+    border-color 0.15s var(--nova-ease),
+    box-shadow 0.15s var(--nova-ease);
+
+  &:hover:not(:disabled) {
+    border-color: var(--nova-border-strong);
+    box-shadow: var(--nova-glow-sm);
+  }
+
+  &:disabled {
+    opacity: 0.45;
+    cursor: not-allowed;
+  }
+
+  svg {
+    width: 20px;
+    height: 20px;
+    fill: none;
+    stroke: currentColor;
+    stroke-width: 1.8;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+  }
+}
+
+// Compact HUD chip (status indicators that open drawers).
+.nova-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--nova-space-2);
+  min-height: 34px;
+  padding: 0 var(--nova-space-3);
+  border: 1px solid var(--nova-glass-border);
+  border-radius: var(--nova-radius-pill);
+  background: rgb(var(--nova-surface-rgb) / 55%);
+  color: var(--nova-text);
+  font: inherit;
+  font-size: 0.78rem;
+  letter-spacing: 0.04em;
+  cursor: pointer;
+  white-space: nowrap;
+
+  &:hover {
+    border-color: var(--nova-border-strong);
+  }
+
+  .value {
+    font-family: var(--nova-font-mono);
+    font-variant-numeric: tabular-nums;
+    color: var(--nova-accent);
+  }
+
+  &.alert {
+    border-color: rgb(var(--nova-warning-rgb) / 60%);
+    box-shadow: 0 0 14px rgb(var(--nova-warning-rgb) / 25%);
+
+    .value {
+      color: var(--nova-warning);
+    }
+  }
+}
+
+// Small monospace telemetry text (privacy · model · tools).
+.nova-telemetry {
+  color: var(--nova-text-muted);
+  font-family: var(--nova-font-mono);
+  font-size: 0.72rem;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+}
+
+// A small count bubble (e.g. changes waiting for approval).
+.nova-count {
+  min-width: 18px;
+  padding: 0 4px;
+  border-radius: var(--nova-radius-pill);
+  background: var(--nova-warning);
+  color: var(--nova-bg);
+  font-size: 0.66rem;
+  font-weight: 700;
+  line-height: 18px;
+  text-align: center;
+}
+
+// Pinned to the top-right corner of a positioned icon link.
+.nova-count.on-icon {
+  position: absolute;
+  top: 2px;
+  right: 6px;
+}
+
+// Page tabs: a glass pill bar; the active tab glows.
+.nova-tabs {
+  display: inline-flex;
+  flex-wrap: wrap;
+  gap: 2px;
+  padding: 4px;
+  border: 1px solid var(--nova-glass-border);
+  border-radius: var(--nova-radius-pill);
+  background: rgb(var(--nova-bg-rgb) / 45%);
+
+  .tab {
+    display: inline-flex;
+    align-items: center;
+    gap: var(--nova-space-2);
+    padding: var(--nova-space-2) var(--nova-space-4);
+    border: 0;
+    border-radius: var(--nova-radius-pill);
+    background: none;
+    color: var(--nova-text-muted);
+    font: inherit;
+    font-size: 0.86rem;
+    cursor: pointer;
+
+    &:hover {
+      color: var(--nova-text);
+    }
+
+    &.active {
+      background: linear-gradient(
+        90deg,
+        rgb(var(--nova-accent-rgb) / 24%),
+        rgb(var(--nova-accent-2-rgb) / 24%)
+      );
+      box-shadow: inset 0 0 0 1px rgb(var(--nova-accent-rgb) / 50%);
+      color: var(--nova-text);
+    }
+  }
+}

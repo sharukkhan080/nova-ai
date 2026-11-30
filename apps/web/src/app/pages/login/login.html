@@ -1,0 +1,65 @@
+<nova-auth-hero />
+
+<section class="auth-page nova-card" aria-labelledby="login-title">
+  <header class="nova-card-header">
+    <h2 id="login-title">Sign in</h2>
+    <p class="sub">Welcome back. Your assistant is ready.</p>
+  </header>
+
+  <div class="nova-card-body">
+    @if (reason() === 'expired') {
+      <p class="nova-alert info" role="status" data-testid="session-expired">
+        Your session ended. Please sign in again.
+      </p>
+    }
+    @if (authStatus() === 'unavailable') {
+      <p class="nova-alert error" role="alert">
+        Cannot reach the EVA API. Check that it is running, then reload.
+      </p>
+    }
+
+    <form class="nova-form" [formGroup]="form" (ngSubmit)="submit()" novalidate>
+      <div class="nova-field">
+        <label for="login-email">Email</label>
+        <input
+          id="login-email"
+          type="email"
+          formControlName="email"
+          autocomplete="username"
+          [attr.aria-invalid]="form.controls.email.touched && form.controls.email.invalid"
+          aria-describedby="login-email-error"
+        />
+        @if (form.controls.email.touched && form.controls.email.invalid) {
+          <span class="error" id="login-email-error">Enter your email address.</span>
+        }
+      </div>
+
+      <div class="nova-field">
+        <label for="login-password">Password</label>
+        <input
+          id="login-password"
+          type="password"
+          formControlName="password"
+          autocomplete="current-password"
+          [attr.aria-invalid]="form.controls.password.touched && form.controls.password.invalid"
+          aria-describedby="login-password-error"
+        />
+        @if (form.controls.password.touched && form.controls.password.invalid) {
+          <span class="error" id="login-password-error">Enter your password.</span>
+        }
+      </div>
+
+      @if (error(); as message) {
+        <p class="nova-alert error" role="alert" data-testid="form-error">{{ message }}</p>
+      }
+
+      <button class="nova-button primary" type="submit" [disabled]="submitting()">
+        {{ submitting() ? 'Signing in…' : 'Sign in' }}
+      </button>
+    </form>
+
+    <p class="switch nova-muted">
+      New to EVA? <a class="nova-link" routerLink="/register">Create an account</a>
+    </p>
+  </div>
+</section>

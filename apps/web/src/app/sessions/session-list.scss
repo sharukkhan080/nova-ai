@@ -1,0 +1,53 @@
+:host {
+  display: block;
+  width: 100%;
+}
+
+.sessions {
+  display: grid;
+  gap: var(--nova-space-3);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+
+  li {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: var(--nova-space-3);
+    padding: var(--nova-space-2) var(--nova-space-3);
+    border: 1px solid var(--nova-glass-border);
+    border-radius: var(--nova-radius-md);
+    background: rgb(var(--nova-bg-rgb) / 30%);
+    font-size: 0.84rem;
+
+    &.current {
+      border-color: var(--nova-border-strong);
+    }
+  }
+}
+
+.details {
+  display: grid;
+  gap: var(--nova-space-1);
+  min-width: 0;
+}
+
+.device {
+  font-weight: 500;
+}
+
+.meta {
+  font-size: 0.8rem;
+}
+
+.badge {
+  margin-left: var(--nova-space-2);
+  padding: 0 var(--nova-space-2);
+  border-radius: 999px;
+  background: rgb(var(--nova-success-rgb) / 15%);
+  color: var(--nova-success);
+  font-size: 0.7rem;
+  letter-spacing: 0.05em;
+  text-transform: uppercase;
+}

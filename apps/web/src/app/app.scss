@@ -1,0 +1,245 @@
+:host {
+  display: block;
+}
+
+.skip-link {
+  position: absolute;
+  top: var(--nova-space-2);
+  left: var(--nova-space-2);
+  z-index: 100;
+  padding: var(--nova-space-2) var(--nova-space-3);
+  border-radius: var(--nova-radius-sm);
+  background: var(--nova-accent);
+  color: var(--nova-bg);
+  font-weight: 600;
+  transform: translateY(-200%);
+
+  &:focus {
+    transform: none;
+  }
+}
+
+// Signed in, desktop and tablet: a fixed-height grid; the rail stays put and
+// the page scrolls inside <main>.
+.shell {
+  display: grid;
+  grid-template-columns: var(--nova-rail-width) minmax(0, 1fr);
+  grid-template-rows: auto 1fr auto;
+  grid-template-areas:
+    'brand main'
+    'nav main'
+    'account main';
+  height: 100vh;
+  height: 100dvh;
+
+  // The rail's background spans its whole column.
+  &::before {
+    content: '';
+    grid-column: 1;
+    grid-row: 1 / -1;
+    border-right: 1px solid var(--nova-border);
+    background: rgb(var(--nova-bg-elevated-rgb) / 80%);
+  }
+}
+
+.brand {
+  grid-area: brand;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: var(--nova-space-2);
+  padding: var(--nova-space-6) var(--nova-space-2) var(--nova-space-4);
+}
+
+.logo {
+  width: 30px;
+  height: 30px;
+}
+
+.title {
+  margin: 0;
+  padding-left: 0.3em; // optically centre the letter-spaced word
+  font-size: 0.95rem;
+  font-weight: 600;
+  letter-spacing: 0.3em;
+}
+
+.tagline {
+  color: var(--nova-text-muted);
+  font-size: 0.875rem;
+}
+
+.nav {
+  grid-area: nav;
+  display: flex;
+  flex-direction: column;
+  align-items: stretch;
+  gap: var(--nova-space-1);
+  padding: var(--nova-space-2);
+
+  a {
+    position: relative;
+    display: grid;
+    justify-items: center;
+    gap: 2px;
+    padding: var(--nova-space-2) var(--nova-space-1);
+    border-radius: var(--nova-radius-md);
+    color: var(--nova-text-muted);
+    font-size: 0.7rem;
+    letter-spacing: 0.04em;
+    text-decoration: none;
+    transition:
+      background 0.15s var(--nova-ease),
+      color 0.15s var(--nova-ease);
+
+    &:hover {
+      background: rgb(var(--nova-accent-rgb) / 10%);
+      color: var(--nova-text);
+    }
+
+    &.active {
+      background: rgb(var(--nova-accent-rgb) / 16%);
+      color: var(--nova-text);
+      box-shadow: inset 0 0 0 1px var(--nova-border-strong);
+
+      .icon {
+        stroke: var(--nova-accent);
+        filter: drop-shadow(0 0 6px var(--nova-accent-glow));
+      }
+    }
+  }
+
+  .icon {
+    width: 22px;
+    height: 22px;
+    fill: none;
+    stroke: currentColor;
+    stroke-width: 1.6;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+  }
+}
+
+.account {
+  grid-area: account;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: var(--nova-space-2);
+  min-width: 0;
+  padding: var(--nova-space-3) var(--nova-space-2) var(--nova-space-4);
+}
+
+.account .nova-button {
+  padding: var(--nova-space-1) var(--nova-space-2);
+  font-size: 0.7rem;
+  white-space: nowrap;
+}
+
+.account-name {
+  max-width: 100%;
+  overflow: hidden;
+  color: var(--nova-text-muted);
+  font-size: 0.75rem;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.main {
+  grid-area: main;
+  // Pages centre themselves; the assistant stretches to fill.
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  min-width: 0;
+  min-height: 0;
+  overflow-y: auto;
+  padding: var(--nova-space-6) var(--nova-space-6) var(--nova-space-8);
+
+  &:focus {
+    outline: none;
+  }
+}
+
+// Signed out: brand above a centred page, normal document scrolling.
+.shell.guest {
+  grid-template-columns: minmax(0, 1fr);
+  grid-template-rows: auto 1fr;
+  grid-template-areas:
+    'brand'
+    'main';
+  height: auto;
+  min-height: 100vh;
+
+  &::before {
+    display: none;
+  }
+
+  .brand {
+    flex-direction: row;
+    justify-content: center;
+    padding: var(--nova-space-8) var(--nova-space-4) 0;
+  }
+
+  .title {
+    font-size: 1.25rem;
+  }
+
+  .main {
+    overflow: visible;
+    padding-top: var(--nova-space-6);
+  }
+}
+
+// Mobile: compact top bar (brand + account) and a bottom tab bar.
+@media (max-width: 899.98px) {
+  .shell:not(.guest) {
+    grid-template-columns: auto minmax(0, 1fr);
+    grid-template-rows: auto minmax(0, 1fr) var(--nova-mobile-nav-height);
+    grid-template-areas:
+      'brand account'
+      'main main'
+      'nav nav';
+
+    &::before {
+      display: none;
+    }
+
+    .brand,
+    .account {
+      flex-direction: row;
+      padding: var(--nova-space-2) var(--nova-space-4);
+      border-bottom: 1px solid var(--nova-border);
+      background: rgb(var(--nova-bg-elevated-rgb) / 80%);
+    }
+
+    .account {
+      justify-content: flex-end;
+    }
+
+    .account-name {
+      display: none;
+    }
+
+    .nav {
+      flex-direction: row;
+      justify-content: space-around;
+      padding: var(--nova-space-1) var(--nova-space-2);
+      border-top: 1px solid var(--nova-border);
+      background: rgb(var(--nova-bg-elevated-rgb) / 95%);
+
+      a {
+        flex: 1;
+        max-width: 96px;
+      }
+
+      .rail-only {
+        display: none;
+      }
+    }
+
+    .main {
+      padding: var(--nova-space-3) var(--nova-space-3) var(--nova-space-4);
+    }
+  }
+}

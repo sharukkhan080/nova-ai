@@ -1,0 +1,35 @@
+# dependencies
+node_modules/
+
+# build output
+dist/
+dist-e2e/
+out-tsc/
+.angular/
+coverage/
+*.tsbuildinfo
+
+# env / secrets
+.env
+.env.*
+!.env.example
+
+# logs & OS
+*.log
+.DS_Store
+Thumbs.db
+
+# editors
+.vscode/*
+!.vscode/extensions.json
+.idea/
+
+# generated code
+apps/api/src/generated/
+
+# Playwright
+test-results/
+playwright-report/
+
+# Offline wake-word model (downloaded by pnpm voice:model, ~41 MB)
+apps/web/public/vosk/

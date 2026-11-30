@@ -1,0 +1,61 @@
+<a class="skip-link" href="#main-content">Skip to main content</a>
+
+<div class="shell" [class.guest]="!auth.user()">
+  <header class="brand">
+    <img class="logo" src="brand/nova-mark.png" alt="" />
+    <h1 class="title">EVA</h1>
+    @if (!auth.user()) {
+      <span class="tagline">Personal AI workspace</span>
+    }
+  </header>
+
+  @if (auth.user(); as user) {
+    <nav class="nav" aria-label="Main">
+      @for (item of nav; track item.testId) {
+        <a
+          [routerLink]="item.path"
+          [queryParams]="item.queryParams"
+          [fragment]="item.fragment"
+          [class.active]="current() === item.testId"
+          [class.rail-only]="!item.mobile"
+          [attr.aria-current]="current() === item.testId ? 'page' : null"
+          [attr.data-testid]="item.testId"
+        >
+          <svg class="icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false">
+            <path [attr.d]="item.icon" />
+          </svg>
+          <span class="label">{{ item.label }}</span>
+          @if (item.badge && pending() > 0) {
+            <span class="nova-count on-icon" data-testid="nav-actions-count"
+              >{{ pending() }}<span class="sr-only"> waiting for approval</span></span
+            >
+          }
+        </a>
+      }
+    </nav>
+
+    <div class="account">
+      <nova-mic-switch />
+      <nova-notification-bell placement="side" />
+      <span class="account-who">
+        <span class="nova-avatar" aria-hidden="true">{{ initials(user.displayName) }}</span>
+        <span class="account-name" data-testid="account-name" [title]="user.displayName">{{
+          user.displayName
+        }}</span>
+      </span>
+      <button
+        type="button"
+        class="nova-button small"
+        (click)="signOut()"
+        [disabled]="signingOut()"
+        data-testid="sign-out"
+      >
+        {{ signingOut() ? 'Signing out…' : 'Sign out' }}
+      </button>
+    </div>
+  }
+
+  <main id="main-content" class="main" tabindex="-1">
+    <router-outlet />
+  </main>
+</div>

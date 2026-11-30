@@ -1,0 +1,62 @@
+<section class="nova-card" aria-labelledby="sessions-title">
+  <header class="nova-card-header">
+    <span class="cc-ico solid" data-hue="blue" aria-hidden="true"
+      ><svg viewBox="0 0 24 24"><path d="M4 5h16v11H4zM8 20h8M12 16v4" /></svg
+    ></span>
+    <h2 id="sessions-title">Active sessions</h2>
+    <button
+      type="button"
+      class="nova-button small"
+      (click)="sessions.reload()"
+      [disabled]="sessions.isLoading()"
+    >
+      Refresh
+    </button>
+  </header>
+
+  <div class="nova-card-body" aria-live="polite">
+    @if (actionError(); as message) {
+      <p class="nova-alert error" role="alert">{{ message }}</p>
+    }
+
+    @if (sessions.isLoading() && !sessions.hasValue()) {
+      <p class="nova-muted" data-state="loading">Loading sessions…</p>
+    } @else if (loadError(); as message) {
+      <p class="nova-alert error" role="alert" data-state="error">{{ message }}</p>
+    } @else if (sessions.hasValue()) {
+      @let list = sessions.value();
+      @if (list.length === 0) {
+        <p class="nova-muted" data-state="empty">No active sessions.</p>
+      } @else {
+        <ul class="sessions" data-state="ready">
+          @for (session of list; track session.id) {
+            <li [class.current]="session.current" data-testid="session-item">
+              <div class="details">
+                <span class="device">
+                  {{ describeDevice(session.userAgent) }}
+                  @if (session.current) {
+                    <span class="badge">This device</span>
+                  }
+                </span>
+                <span class="meta nova-muted">
+                  Signed in {{ session.createdAt | date: 'd MMM, HH:mm' }} · active
+                  {{ session.lastSeenAt | date: 'd MMM, HH:mm' }}
+                </span>
+              </div>
+              @if (!session.current) {
+                <button
+                  type="button"
+                  class="nova-button small danger"
+                  (click)="revoke(session)"
+                  [disabled]="revoking() === session.id"
+                >
+                  {{ revoking() === session.id ? 'Signing out…' : 'Sign out' }}
+                </button>
+              }
+            </li>
+          }
+        </ul>
+      }
+    }
+  </div>
+</section>

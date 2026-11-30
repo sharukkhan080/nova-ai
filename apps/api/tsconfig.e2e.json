@@ -1,0 +1,8 @@
+{
+  "extends": "./tsconfig.build.json",
+  "compilerOptions": {
+    // The browser tests build the API here, so they never delete dist/ under a running dev server.
+    "outDir": "./dist-e2e"
+  },
+  "exclude": ["node_modules", "test", "dist", "dist-e2e", "**/*spec.ts"]
+}

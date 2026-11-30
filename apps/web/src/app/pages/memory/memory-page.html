@@ -1,0 +1,141 @@
+<section class="page" aria-labelledby="memory-title">
+  <header class="head">
+    <div>
+      <h2 id="memory-title">Memory</h2>
+      <p class="nova-muted intro">
+        EVA uses only saved memories, and only a few relevant ones per reply. With “Remember what I
+        tell EVA” on (Settings → Autonomy) it saves what you tell it as local-only memories;
+        otherwise each one waits for your approval. Delete any memory here.
+      </p>
+    </div>
+    <button type="button" class="nova-button" (click)="exportAll()" data-testid="memory-export">
+      Export JSON
+    </button>
+  </header>
+
+  <nav class="tabs nova-tabs" aria-label="Memory views">
+    @for (t of tabs; track t.status) {
+      <button
+        type="button"
+        class="tab"
+        [class.active]="status() === t.status"
+        [attr.aria-current]="status() === t.status ? 'page' : null"
+        (click)="selectTab(t.status)"
+        [attr.data-testid]="'tab-' + t.status"
+      >
+        {{ t.label }}
+        @if (t.status === 'pending' && pendingCount()) {
+          <span class="count" data-testid="pending-count">{{ pendingCount() }}</span>
+        }
+      </button>
+    }
+  </nav>
+
+  @if (notice(); as message) {
+    <p class="nova-alert info" role="status" data-testid="memory-notice">{{ message }}</p>
+  }
+  @if (actionError(); as message) {
+    <p class="nova-alert error" role="alert" data-testid="memory-error">{{ message }}</p>
+  }
+
+  @if (status() === 'approved') {
+    <div class="tools">
+      <label class="search">
+        <span class="visually-hidden">Search memories</span>
+        <input
+          type="search"
+          placeholder="Search memories…"
+          [value]="query()"
+          (input)="onSearch($any($event.target).value)"
+          data-testid="memory-search"
+        />
+      </label>
+    </div>
+    <form class="add nova-card" (submit)="$event.preventDefault(); add()">
+      <label class="grow">
+        <span class="label">Add a memory</span>
+        <input
+          type="text"
+          placeholder="e.g. Prefers metric units"
+          [value]="newMemory().content"
+          (input)="setNew('content', $any($event.target).value)"
+          [attr.maxlength]="maxLength"
+          data-testid="memory-new-content"
+        />
+      </label>
+      <label>
+        <span class="label">Category</span>
+        <select (change)="setNew('category', $any($event.target).value)">
+          @for (c of categories; track c[0]) {
+            <option [value]="c[0]" [selected]="c[0] === newMemory().category">{{ c[1] }}</option>
+          }
+        </select>
+      </label>
+      <label>
+        <span class="label">Use in</span>
+        <select (change)="setNew('scope', $any($event.target).value)">
+          <option value="any" [selected]="newMemory().scope === 'any'">All conversations</option>
+          <option value="local_only" [selected]="newMemory().scope === 'local_only'">
+            Local-only conversations
+          </option>
+        </select>
+      </label>
+      <button
+        type="submit"
+        class="nova-button primary"
+        [disabled]="!canAdd() || adding()"
+        data-testid="memory-add"
+      >
+        Add
+      </button>
+    </form>
+  }
+
+  @if (status() === 'approved') {
+    <nova-ideas-panel [refreshKey]="memories()" />
+  }
+
+  <div class="list" aria-live="polite">
+    @switch (state()) {
+      @case ('loading') {
+        <p class="nova-muted" data-state="loading">Loading…</p>
+      }
+      @case ('error') {
+        <p class="nova-alert error" role="alert" data-state="error">
+          {{ loadError() }}
+          <button type="button" class="nova-button small" (click)="load()">Retry</button>
+        </p>
+      }
+      @default {
+        @if (memories().length === 0) {
+          <p class="nova-muted empty" data-state="empty">
+            @switch (status()) {
+              @case ('pending') {
+                No suggestions waiting. In a conversation, use “Suggest memories” to let EVA propose
+                some.
+              }
+              @case ('rejected') {
+                No rejected suggestions.
+              }
+              @default {
+                {{
+                  query()
+                    ? 'No memories match your search.'
+                    : 'No memories yet. Add one above, or approve a suggestion.'
+                }}
+              }
+            }
+          </p>
+        } @else {
+          @for (m of memories(); track m.id) {
+            <nova-memory-card
+              [memory]="m"
+              [busy]="busyId() === m.id"
+              (action)="handle(m, $event)"
+            />
+          }
+        }
+      }
+    }
+  </div>
+</section>

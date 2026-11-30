@@ -1,0 +1,97 @@
+<nova-auth-hero />
+
+<section class="auth-page nova-card" aria-labelledby="register-title">
+  <header class="nova-card-header">
+    <h2 id="register-title">Create your account</h2>
+    <p class="sub">Set up EVA in under a minute. Your data stays yours.</p>
+  </header>
+
+  <div class="nova-card-body">
+    <form class="nova-form" [formGroup]="form" (ngSubmit)="submit()" novalidate>
+      <div class="nova-field">
+        <label for="register-name">Display name</label>
+        <input
+          id="register-name"
+          type="text"
+          formControlName="displayName"
+          autocomplete="nickname"
+          [attr.aria-invalid]="showError('displayName')"
+          aria-describedby="register-name-error"
+        />
+        @if (showError('displayName')) {
+          <span class="error" id="register-name-error"
+            >Enter a display name (up to 80 characters).</span
+          >
+        } @else if (serverErrors().displayName; as message) {
+          <span class="error" id="register-name-error">{{ message }}</span>
+        }
+      </div>
+
+      <div class="nova-field">
+        <label for="register-email">Email</label>
+        <input
+          id="register-email"
+          type="email"
+          formControlName="email"
+          autocomplete="email"
+          [attr.aria-invalid]="showError('email')"
+          aria-describedby="register-email-error"
+        />
+        @if (showError('email')) {
+          <span class="error" id="register-email-error">Enter a valid email address.</span>
+        } @else if (serverErrors().email; as message) {
+          <span class="error" id="register-email-error">{{ message }}</span>
+        }
+      </div>
+
+      <div class="nova-field">
+        <label for="register-password">Password</label>
+        <input
+          id="register-password"
+          type="password"
+          formControlName="password"
+          autocomplete="new-password"
+          [attr.aria-invalid]="showError('password')"
+          aria-describedby="register-password-hint register-password-error"
+        />
+        <span class="hint" id="register-password-hint">
+          At least {{ minLength }} characters. A short phrase works well.
+        </span>
+        @if (showError('password')) {
+          <span class="error" id="register-password-error">
+            Use at least {{ minLength }} characters.
+          </span>
+        } @else if (serverErrors().password; as message) {
+          <span class="error" id="register-password-error">{{ message }}</span>
+        }
+      </div>
+
+      <div class="nova-field">
+        <label for="register-confirm">Confirm password</label>
+        <input
+          id="register-confirm"
+          type="password"
+          formControlName="confirmPassword"
+          autocomplete="new-password"
+          [attr.aria-invalid]="form.controls.confirmPassword.touched && form.hasError('mismatch')"
+          aria-describedby="register-confirm-error"
+        />
+        @if (form.controls.confirmPassword.touched && form.hasError('mismatch')) {
+          <span class="error" id="register-confirm-error">Passwords do not match.</span>
+        }
+      </div>
+
+      @if (error(); as message) {
+        <p class="nova-alert error" role="alert" data-testid="form-error">{{ message }}</p>
+      }
+
+      <button class="nova-button primary" type="submit" [disabled]="submitting()">
+        {{ submitting() ? 'Creating account…' : 'Create account' }}
+      </button>
+    </form>
+
+    <p class="switch nova-muted">
+      Already have an account? <a class="nova-link" routerLink="/login">Sign in</a>
+    </p>
+  </div>
+</section>

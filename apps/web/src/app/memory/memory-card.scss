@@ -1,0 +1,84 @@
+.card {
+  display: grid;
+  gap: var(--nova-space-2);
+  padding: var(--nova-space-3) var(--nova-space-4);
+  border: 1px solid var(--nova-border);
+  border-radius: var(--nova-radius-md);
+  background: var(--nova-surface);
+
+  &.pending {
+    border-style: dashed;
+    border-color: rgb(var(--nova-warning-rgb) / 55%);
+  }
+}
+
+.content {
+  margin: 0;
+  overflow-wrap: anywhere;
+}
+
+.badges {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--nova-space-2);
+}
+
+.badge {
+  padding: 0 var(--nova-space-2);
+  border-radius: 999px;
+  background: rgb(var(--nova-accent-rgb) / 12%);
+  color: var(--nova-accent);
+  font-size: 0.7rem;
+  letter-spacing: 0.05em;
+  text-transform: uppercase;
+
+  &.suggested {
+    background: rgb(var(--nova-warning-rgb) / 15%);
+    color: var(--nova-warning);
+  }
+
+  &.local {
+    background: rgb(var(--nova-success-rgb) / 15%);
+    color: var(--nova-success);
+  }
+}
+
+.conflict {
+  margin: 0;
+  font-size: 0.85rem;
+  color: var(--nova-warning);
+}
+
+.meta {
+  margin: 0;
+  font-size: 0.8rem;
+  color: var(--nova-text-muted);
+
+  a {
+    color: var(--nova-accent);
+  }
+}
+
+.actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--nova-space-2);
+}
+
+.edit {
+  display: grid;
+  gap: var(--nova-space-3);
+}
+
+.row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--nova-space-3);
+}
+
+.field {
+  display: grid;
+  gap: var(--nova-space-1);
+  font-size: 0.75rem;
+  color: var(--nova-text-muted);
+}

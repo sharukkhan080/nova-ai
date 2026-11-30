@@ -1,0 +1,130 @@
+:host {
+  display: block;
+  width: 100%;
+}
+
+.panel {
+  border: 1px solid var(--nova-glass-border);
+  border-radius: var(--nova-radius-lg);
+  background: linear-gradient(
+    160deg,
+    rgb(var(--nova-surface-rgb) / 92%),
+    rgb(var(--nova-bg-elevated-rgb) / 88%)
+  );
+  box-shadow: var(--nova-glow-card);
+}
+
+.panel-header {
+  display: flex;
+  align-items: center;
+  gap: var(--nova-space-3);
+  padding: var(--nova-space-3) var(--nova-space-4);
+  border-bottom: 1px solid var(--nova-border);
+
+  h2 {
+    flex: 1;
+    margin: 0;
+    font-size: 1rem;
+    font-weight: 600;
+    color: var(--nova-text);
+  }
+}
+
+.refresh {
+  padding: var(--nova-space-1) var(--nova-space-3);
+  border: 1px solid var(--nova-border-strong);
+  border-radius: var(--nova-radius-sm);
+  background: transparent;
+  color: var(--nova-accent);
+  font: inherit;
+  font-size: 0.8rem;
+  cursor: pointer;
+
+  &:hover:not(:disabled) {
+    background: rgb(var(--nova-accent-rgb) / 10%);
+  }
+
+  &:disabled {
+    opacity: 0.6;
+    cursor: progress;
+  }
+}
+
+.panel-body {
+  padding: var(--nova-space-4);
+}
+
+.state {
+  display: flex;
+  align-items: center;
+  gap: var(--nova-space-2);
+  margin: 0;
+  font-weight: 500;
+
+  code {
+    font-family: var(--nova-font-mono);
+    font-size: 0.85em;
+  }
+}
+
+.dot {
+  flex: none;
+  width: 10px;
+  height: 10px;
+  border-radius: 50%;
+  background: currentColor;
+  box-shadow: 0 0 10px currentColor;
+}
+
+.state-ok {
+  color: var(--nova-success);
+}
+
+.state-warning {
+  color: var(--nova-warning);
+}
+
+.state-error {
+  color: var(--nova-danger);
+}
+
+.state-loading {
+  color: var(--nova-accent);
+
+  .dot {
+    animation: pulse 1.2s ease-in-out infinite;
+  }
+}
+
+@keyframes pulse {
+  50% {
+    opacity: 0.3;
+  }
+}
+
+.details {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: var(--nova-space-3);
+  margin: var(--nova-space-4) 0 0;
+
+  dt {
+    font-size: 0.75rem;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    color: var(--nova-text-muted);
+  }
+
+  dd {
+    margin: 0;
+    font-family: var(--nova-font-mono);
+  }
+
+  .down {
+    color: var(--nova-danger);
+  }
+}
+
+.muted {
+  color: var(--nova-text-muted);
+}

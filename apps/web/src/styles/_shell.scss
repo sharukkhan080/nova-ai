@@ -1,0 +1,114 @@
+// The wide navigation rail on desktop (≥ 1200 px): logo and wordmark, icon +
+// label rows, the Actions count beside its label, and the account at the
+// bottom. Below 1200 px the shell keeps the compact rail (app.scss).
+
+@media (min-width: 1200px) {
+  :root {
+    --nova-rail-width: 172px;
+    --nova-panel-width: 360px;
+  }
+
+  :root .shell:not(.guest) {
+    .brand {
+      flex-direction: row;
+      justify-content: flex-start;
+      gap: var(--nova-space-3);
+      padding: var(--nova-space-6) var(--nova-space-4) var(--nova-space-6);
+    }
+
+    // Under .brand: this sheet is global, and pages use .title too (conversation titles).
+    .brand .logo {
+      width: 40px;
+      height: 40px;
+      animation: nova-logo-glow 3.2s ease-in-out infinite;
+    }
+
+    .brand .title {
+      padding-left: 0;
+      font-size: 1.3rem;
+      letter-spacing: 0.24em;
+    }
+
+    .nav {
+      gap: var(--nova-space-2);
+      padding: var(--nova-space-2) var(--nova-space-3);
+
+      a {
+        grid-template-columns: 24px minmax(0, 1fr) auto;
+        align-items: center;
+        justify-items: start;
+        gap: var(--nova-space-3);
+        padding: var(--nova-space-3) var(--nova-space-4);
+        font-size: 0.9rem;
+        letter-spacing: 0.01em;
+        text-align: left;
+      }
+
+      a.active {
+        background: linear-gradient(
+          90deg,
+          rgb(var(--nova-accent-2-rgb) / 34%),
+          rgb(var(--nova-accent-2-rgb) / 14%)
+        );
+        box-shadow: inset 0 0 0 1px rgb(var(--nova-accent-2-rgb) / 55%);
+      }
+
+      .nova-count.on-icon {
+        position: static;
+        background: rgb(var(--nova-accent-2-rgb) / 30%);
+        color: var(--nova-text);
+      }
+    }
+
+    .account {
+      align-items: flex-start;
+      padding: var(--nova-space-4);
+    }
+
+    .main {
+      padding: var(--nova-space-4) var(--nova-space-4) var(--nova-space-4) var(--nova-space-3);
+    }
+  }
+}
+
+// The account's initials (rail bottom).
+.nova-avatar {
+  display: grid;
+  flex: none;
+  place-items: center;
+  width: 36px;
+  height: 36px;
+  border-radius: 50%;
+  background: rgb(var(--nova-accent-2-rgb) / 22%);
+  color: var(--nova-text);
+  font-size: 0.8rem;
+  font-weight: 600;
+}
+
+.account-who {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: var(--nova-space-1);
+  min-width: 0;
+  max-width: 100%;
+}
+
+@media (min-width: 1200px) {
+  .account-who {
+    flex-direction: row;
+    gap: var(--nova-space-2);
+  }
+}
+
+// The EVA mark breathes gently (stopped under reduced motion by the global rule).
+@keyframes nova-logo-glow {
+  0%,
+  100% {
+    filter: drop-shadow(0 0 4px rgb(var(--nova-accent-rgb) / 45%));
+  }
+
+  50% {
+    filter: drop-shadow(0 0 12px rgb(var(--nova-accent-rgb) / 85%));
+  }
+}

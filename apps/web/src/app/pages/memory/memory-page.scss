@@ -1,0 +1,84 @@
+:host {
+  display: block;
+  width: min(100%, 860px);
+}
+
+.page {
+  display: grid;
+  gap: var(--nova-space-4);
+}
+
+.head {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: var(--nova-space-4);
+
+  h2 {
+    margin: 0;
+    font-weight: 500;
+  }
+}
+
+.intro {
+  margin: var(--nova-space-1) 0 0;
+  font-size: 0.9rem;
+}
+
+.tabs {
+  justify-self: start;
+}
+
+.count {
+  min-width: 1.4em;
+  padding: 0 var(--nova-space-1);
+  border-radius: 999px;
+  background: var(--nova-warning);
+  color: var(--nova-bg);
+  font-size: 0.75rem;
+  text-align: center;
+}
+
+.search input {
+  width: 100%;
+}
+
+.add {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  gap: var(--nova-space-3);
+  padding: var(--nova-space-3);
+
+  label {
+    display: grid;
+    gap: var(--nova-space-1);
+  }
+
+  .grow {
+    flex: 1 1 260px;
+  }
+
+  .label {
+    font-size: 0.75rem;
+    color: var(--nova-text-muted);
+  }
+}
+
+.list {
+  display: grid;
+  gap: var(--nova-space-3);
+}
+
+.empty {
+  margin: var(--nova-space-6) 0;
+  text-align: center;
+}
+
+.visually-hidden {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip: rect(0 0 0 0);
+}

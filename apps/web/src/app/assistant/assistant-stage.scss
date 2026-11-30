@@ -1,0 +1,311 @@
+// The big screen: EVA takes over while it answers. Colours come from the
+// design tokens; the phase tints the glow (violet thinking, cyan otherwise).
+
+.stage {
+  --stage-a: var(--nova-accent-rgb);
+  --stage-b: var(--nova-accent-2-rgb);
+
+  position: fixed;
+  inset: 0;
+  z-index: 90;
+  display: grid;
+  // Named rows: a part that is not shown (no "You" line when typing, no tools) leaves
+  // its row empty instead of shifting the rest into the wrong row.
+  grid-template-areas: 'top' 'heard' 'presence' 'tools' 'caption' 'controls';
+  grid-template-rows: auto auto minmax(0, 1fr) auto auto auto;
+  justify-items: center;
+  gap: var(--nova-space-3);
+  padding: var(--nova-space-4) var(--nova-space-6) var(--nova-space-6);
+  overflow: hidden;
+  background:
+    radial-gradient(circle at 50% 38%, rgb(var(--stage-a) / 22%), transparent 42%),
+    radial-gradient(ellipse 70% 60% at 50% 45%, rgb(var(--stage-b) / 18%), transparent 70%),
+    radial-gradient(
+      ellipse 120% 90% at 50% 100%,
+      rgb(var(--nova-indigo-rgb) / 22%),
+      transparent 70%
+    ),
+    rgb(var(--nova-bg-rgb) / 94%);
+  backdrop-filter: blur(14px);
+  color: var(--nova-text);
+  animation: stage-in 0.32s var(--nova-ease) both;
+
+  &[data-phase='thinking'] {
+    --stage-a: var(--nova-accent-2-rgb);
+    --stage-b: var(--nova-accent-rgb);
+  }
+
+  &[data-phase='error'] {
+    --stage-a: var(--nova-warning-rgb);
+  }
+}
+
+// --- Decorative HUD: rotating rings and a slow scan line around EVA ---------------
+
+.hud {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+
+  .ring {
+    position: absolute;
+    top: 40%;
+    left: 50%;
+    border: 1px solid rgb(var(--stage-a) / 22%);
+    border-radius: 50%;
+    transform: translate(-50%, -50%);
+    animation: stage-spin 38s linear infinite;
+  }
+
+  .r1 {
+    width: 54vmin;
+    height: 54vmin;
+    border-style: dashed;
+  }
+
+  .r2 {
+    width: 74vmin;
+    height: 74vmin;
+    border-color: rgb(var(--stage-b) / 18%);
+    border-top-color: rgb(var(--stage-a) / 55%);
+    animation-duration: 22s;
+    animation-direction: reverse;
+  }
+
+  .r3 {
+    width: 98vmin;
+    height: 98vmin;
+    border-color: rgb(var(--stage-a) / 8%);
+    border-left-color: rgb(var(--stage-b) / 40%);
+    animation-duration: 60s;
+  }
+
+  .scan {
+    position: absolute;
+    left: 0;
+    right: 0;
+    height: 18vh;
+    background: linear-gradient(transparent, rgb(var(--stage-a) / 5%), transparent);
+    animation: stage-scan 7s linear infinite;
+  }
+}
+
+// --- Content -------------------------------------------------------------------------
+
+.top {
+  grid-area: top;
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  width: 100%;
+}
+
+.status {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--nova-space-2);
+  margin: 0;
+  padding: var(--nova-space-1) var(--nova-space-3);
+  border: 1px solid rgb(var(--stage-a) / 40%);
+  border-radius: var(--nova-radius-pill);
+  background: rgb(var(--nova-bg-elevated-rgb) / 70%);
+  color: rgb(var(--stage-a));
+  font-size: 0.8rem;
+  font-weight: 600;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+
+  .dot {
+    width: 8px;
+    height: 8px;
+    border-radius: 50%;
+    background: rgb(var(--stage-a));
+    box-shadow: 0 0 10px rgb(var(--stage-a) / 80%);
+    animation: stage-blink 1.4s ease-in-out infinite;
+  }
+}
+
+.close svg {
+  width: 18px;
+  height: 18px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 2;
+  stroke-linecap: round;
+}
+
+.heard {
+  grid-area: heard;
+  position: relative;
+  display: flex;
+  gap: var(--nova-space-3);
+  align-items: baseline;
+  max-width: min(860px, 100%);
+  margin: 0;
+  color: var(--nova-text-muted);
+  font-size: clamp(0.95rem, 1.3vw, 1.15rem);
+
+  .who {
+    flex: none;
+    color: rgb(var(--stage-b));
+    font-size: 0.72rem;
+    font-weight: 700;
+    letter-spacing: 0.14em;
+    text-transform: uppercase;
+  }
+
+  .said {
+    display: -webkit-box;
+    overflow: hidden;
+    -webkit-box-orient: vertical;
+    -webkit-line-clamp: 2;
+  }
+}
+
+.presence {
+  grid-area: presence;
+  position: relative;
+  display: grid;
+  place-items: center;
+  min-height: 0;
+  filter: drop-shadow(0 0 40px rgb(var(--stage-a) / 35%));
+}
+
+.tools {
+  grid-area: tools;
+  position: relative;
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: var(--nova-space-2);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  align-items: center;
+
+  li {
+    flex: none;
+    padding: 2px var(--nova-space-3);
+    border: 1px solid rgb(var(--nova-accent-rgb) / 40%);
+    border-radius: var(--nova-radius-pill);
+    background: rgb(var(--nova-accent-rgb) / 10%);
+    color: var(--nova-accent);
+    font-size: 0.78rem;
+    animation: stage-in 0.3s var(--nova-ease) both;
+
+    &.waiting {
+      border-color: rgb(var(--nova-warning-rgb) / 50%);
+      background: rgb(var(--nova-warning-rgb) / 10%);
+      color: var(--nova-warning);
+    }
+  }
+}
+
+.caption {
+  grid-area: caption;
+  position: relative;
+  width: min(1040px, 100%);
+  max-height: 30vh;
+  overflow-y: auto;
+  scrollbar-width: none;
+  mask-image: linear-gradient(transparent, var(--nova-bg) 14%, var(--nova-bg) 86%, transparent);
+  text-align: center;
+
+  .text {
+    margin: 0;
+    padding: var(--nova-space-4) 0;
+    font-size: clamp(1.35rem, 2.4vw, 2.3rem);
+    font-weight: 500;
+    line-height: 1.38;
+    white-space: pre-wrap;
+    text-wrap: balance;
+  }
+
+  .spoken span {
+    transition:
+      color 0.18s var(--nova-ease),
+      opacity 0.18s var(--nova-ease),
+      text-shadow 0.18s var(--nova-ease);
+  }
+
+  .next {
+    opacity: 0.32;
+  }
+
+  .said {
+    opacity: 0.95;
+  }
+
+  .current {
+    color: var(--nova-accent);
+    text-shadow: 0 0 18px rgb(var(--nova-accent-rgb) / 70%);
+  }
+
+  // Thinking: three dots breathing.
+  .pending {
+    display: flex;
+    gap: var(--nova-space-2);
+    justify-content: center;
+
+    i {
+      width: 10px;
+      height: 10px;
+      border-radius: 50%;
+      background: rgb(var(--stage-a));
+      animation: stage-blink 1.2s ease-in-out infinite;
+
+      &:nth-child(2) {
+        animation-delay: 0.2s;
+      }
+
+      &:nth-child(3) {
+        animation-delay: 0.4s;
+      }
+    }
+  }
+}
+
+.controls {
+  grid-area: controls;
+  position: relative;
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: var(--nova-space-2);
+}
+
+@media (max-width: 700px) {
+  .stage {
+    padding: var(--nova-space-3) var(--nova-space-4) var(--nova-space-4);
+  }
+}
+
+@keyframes stage-in {
+  from {
+    opacity: 0;
+    transform: scale(1.02);
+  }
+}
+
+@keyframes stage-spin {
+  to {
+    transform: translate(-50%, -50%) rotate(360deg);
+  }
+}
+
+@keyframes stage-scan {
+  from {
+    top: -18vh;
+  }
+
+  to {
+    top: 100vh;
+  }
+}
+
+@keyframes stage-blink {
+  50% {
+    opacity: 0.35;
+  }
+}

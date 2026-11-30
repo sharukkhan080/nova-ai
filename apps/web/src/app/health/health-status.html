@@ -1,0 +1,72 @@
+<section class="panel" aria-labelledby="health-title">
+  <header class="panel-header">
+    <span class="cc-ico solid" data-hue="green" aria-hidden="true"
+      ><svg viewBox="0 0 24 24"><path d="M3 12h4l3-8 4 16 3-8h4" /></svg
+    ></span>
+    <h2 id="health-title">System status</h2>
+    <button
+      type="button"
+      class="refresh"
+      (click)="refresh()"
+      [disabled]="health.isLoading()"
+      data-testid="health-refresh"
+    >
+      {{ health.isLoading() ? 'Checking…' : 'Refresh' }}
+    </button>
+  </header>
+
+  <div class="panel-body" role="status" aria-live="polite" data-testid="health-state">
+    @let v = view();
+    @if (v.kind === 'loading') {
+      <p class="state state-loading" data-state="loading">
+        <span class="dot" aria-hidden="true"></span>
+        Checking EVA API…
+      </p>
+    } @else if (v.kind === 'unreachable') {
+      <p class="state state-error" data-state="unreachable">
+        <span class="dot" aria-hidden="true"></span>
+        API unreachable — make sure it is running (<code>pnpm dev</code>).
+      </p>
+    } @else if (v.kind === 'invalid') {
+      <p class="state state-error" data-state="invalid">
+        <span class="dot" aria-hidden="true"></span>
+        The API returned an unexpected response.
+      </p>
+    } @else {
+      @if (v.kind === 'ok') {
+        <p class="state state-ok" data-state="ok">
+          <span class="dot" aria-hidden="true"></span>
+          All systems operational
+        </p>
+      } @else {
+        <p class="state state-warning" data-state="degraded">
+          <span class="dot" aria-hidden="true"></span>
+          API is running, but a dependency is unavailable.
+        </p>
+      }
+      <dl class="details">
+        <div>
+          <dt>API</dt>
+          <dd>online</dd>
+        </div>
+        <div>
+          <dt>Database</dt>
+          <dd [class.down]="v.data.checks.database.status === 'down'" data-testid="health-db">
+            {{ v.data.checks.database.status === 'up' ? 'connected' : 'unavailable' }}
+            @if (v.data.checks.database.latencyMs !== null) {
+              <span class="muted">({{ v.data.checks.database.latencyMs }} ms)</span>
+            }
+          </dd>
+        </div>
+        <div>
+          <dt>Uptime</dt>
+          <dd>{{ v.data.uptimeSeconds | number: '1.0-0' }} s</dd>
+        </div>
+        <div>
+          <dt>Checked</dt>
+          <dd>{{ v.data.timestamp | date: 'mediumTime' }}</dd>
+        </div>
+      </dl>
+    }
+  </div>
+</section>

@@ -1,0 +1,48 @@
+{
+  "name": "nova",
+  "version": "0.0.0",
+  "private": true,
+  "description": "NOVA — personal AI agent workspace",
+  "type": "module",
+  "packageManager": "pnpm@9.15.9",
+  "engines": {
+    "node": "^24.15.0",
+    "pnpm": "^9.15.0"
+  },
+  "scripts": {
+    "postinstall": "pnpm run prepare:workspace",
+    "prepare:workspace": "pnpm --filter @nova/shared build && pnpm --filter @nova/api db:generate",
+    "dev": "pnpm run prepare:workspace && concurrently --kill-others-on-fail --names shared,api,web --prefix-colors blue,magenta,cyan \"pnpm --filter @nova/shared dev\" \"pnpm --filter @nova/api dev\" \"pnpm --filter @nova/web dev\"",
+    "build": "pnpm -r build",
+    "test": "pnpm run prepare:workspace && pnpm -r test && pnpm test:design",
+    "test:design": "node --test scripts/design-tokens.test.mjs",
+    "test:integration": "pnpm run prepare:workspace && pnpm --filter @nova/api test:integration",
+    "test:e2e": "pnpm run prepare:workspace && playwright test -c e2e/playwright.config.ts",
+    "typecheck": "pnpm run prepare:workspace && pnpm -r typecheck",
+    "lint": "eslint .",
+    "format": "prettier --write .",
+    "format:check": "prettier --check .",
+    "check": "pnpm lint && pnpm format:check && pnpm typecheck && pnpm test && pnpm build",
+    "db:up": "docker compose up -d --wait db",
+    "db:down": "docker compose down",
+    "db:test:up": "docker compose up -d --wait db-test",
+    "db:migrate": "pnpm --filter @nova/api db:migrate",
+    "db:migrate:dev": "pnpm --filter @nova/api db:migrate:dev",
+    "db:status": "pnpm --filter @nova/api db:status",
+    "voice:model": "node scripts/fetch-vosk-model.mjs"
+  },
+  "devDependencies": {
+    "@axe-core/playwright": "4.13.0",
+    "@eslint/js": "10.0.1",
+    "@playwright/test": "1.64.1",
+    "@types/node": "24.19.2",
+    "angular-eslint": "22.6.0",
+    "concurrently": "10.0.6",
+    "eslint": "10.13.0",
+    "eslint-config-prettier": "10.1.8",
+    "globals": "17.13.0",
+    "prettier": "3.9.10",
+    "typescript": "6.0.3",
+    "typescript-eslint": "8.72.0"
+  }
+}

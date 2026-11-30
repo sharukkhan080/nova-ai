@@ -1,0 +1,93 @@
+// Slide-over drawers.
+//   .nova-drawer     — a drawer at every screen size
+//   .nova-drawer-xl  — a drawer below 1200px (tablet and mobile)
+//   .nova-drawer-md  — a drawer below 900px (mobile)
+//   .from-left / .from-right — which edge it slides from; .open — shown
+// Toggles: .nova-toggle-xl / .nova-toggle-md are only shown where the drawer exists.
+
+.nova-drawer-head,
+.nova-toggle-xl,
+.nova-toggle-md {
+  display: none;
+}
+
+.nova-drawer-head {
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--nova-space-2);
+  padding: var(--nova-space-3) var(--nova-space-4);
+  border-bottom: 1px solid var(--nova-border);
+  color: var(--nova-text-muted);
+  font-size: 0.75rem;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+}
+
+.nova-scrim {
+  position: fixed;
+  inset: 0;
+  z-index: 55;
+  border: 0;
+  background: rgb(var(--nova-bg-rgb) / 60%);
+}
+
+@mixin as-drawer {
+  position: fixed;
+  top: 0;
+  bottom: 0;
+  z-index: 60;
+  display: none;
+  width: min(380px, 92vw);
+  overflow-y: auto;
+  border: 1px solid var(--nova-border-strong);
+  border-radius: 0;
+  background: rgb(var(--nova-bg-elevated-rgb) / 96%);
+  box-shadow:
+    0 0 40px rgb(var(--nova-bg-rgb) / 80%),
+    var(--nova-glow-violet);
+  backdrop-filter: blur(12px);
+
+  &.from-left {
+    left: 0;
+  }
+
+  &.from-right {
+    right: 0;
+  }
+
+  &.open {
+    display: block;
+  }
+
+  &:focus {
+    outline: none;
+  }
+
+  .nova-drawer-head {
+    display: flex;
+  }
+}
+
+.nova-drawer {
+  @include as-drawer;
+}
+
+@media (max-width: 1199.98px) {
+  .nova-drawer-xl {
+    @include as-drawer;
+  }
+
+  .nova-toggle-xl {
+    display: inline-flex;
+  }
+}
+
+@media (max-width: 899.98px) {
+  .nova-drawer-md {
+    @include as-drawer;
+  }
+
+  .nova-toggle-md {
+    display: inline-flex;
+  }
+}

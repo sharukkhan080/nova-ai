@@ -1,0 +1,158 @@
+@let m = memory();
+<article class="card" [class.pending]="m.status === 'pending'" data-testid="memory-card">
+  @if (editing()) {
+    <div class="edit">
+      <label class="field">
+        <span>Memory</span>
+        <input
+          type="text"
+          [value]="draft().content"
+          (input)="setDraft('content', $any($event.target).value)"
+          [attr.maxlength]="maxLength"
+          data-testid="memory-edit-content"
+        />
+      </label>
+      <div class="row">
+        <label class="field">
+          <span>Category</span>
+          <select
+            [value]="draft().category"
+            (change)="setDraft('category', $any($event.target).value)"
+          >
+            @for (c of categories; track c[0]) {
+              <option [value]="c[0]" [selected]="c[0] === draft().category">{{ c[1] }}</option>
+            }
+          </select>
+        </label>
+        <label class="field">
+          <span>Use in</span>
+          <select [value]="draft().scope" (change)="setDraft('scope', $any($event.target).value)">
+            <option value="any" [selected]="draft().scope === 'any'">All conversations</option>
+            <option value="local_only" [selected]="draft().scope === 'local_only'">
+              Local-only conversations
+            </option>
+          </select>
+        </label>
+      </div>
+      <div class="actions">
+        <button type="button" class="nova-button small" (click)="editing.set(false)">Cancel</button>
+        <button
+          type="button"
+          class="nova-button small primary"
+          (click)="save()"
+          [disabled]="!canSave() || busy()"
+          data-testid="memory-save"
+        >
+          Save
+        </button>
+      </div>
+    </div>
+  } @else {
+    <p class="content" data-testid="memory-content">{{ m.content }}</p>
+    <div class="badges">
+      <span class="badge">{{ labels[m.category] }}</span>
+      @if (m.status === 'pending') {
+        <span class="badge suggested">Suggested — not saved yet</span>
+      }
+      <span class="badge" [class.local]="m.scope === 'local_only'">
+        {{ m.scope === 'local_only' ? 'Local only' : 'All conversations' }}
+      </span>
+    </div>
+
+    @if (m.conflictsWith; as other) {
+      <p class="conflict" data-testid="memory-conflict">
+        May update your memory: “{{ other.content }}”
+      </p>
+    }
+
+    <p class="meta">
+      @if (m.source === 'manual') {
+        Added by you
+      } @else if (m.sourceConversationId) {
+        Suggested from
+        <a [routerLink]="['/']" [queryParams]="{ conversation: m.sourceConversationId }">{{
+          m.sourceTitle
+        }}</a>
+      } @else {
+        Suggested from “{{ m.sourceTitle }}” (conversation deleted)
+      }
+      · {{ m.createdAt | date: 'medium' }}
+      @if (m.updatedAt !== m.createdAt && m.status === 'approved') {
+        · edited {{ m.updatedAt | date: 'short' }}
+      }
+    </p>
+    @if (m.status === 'approved') {
+      <p class="meta" data-testid="memory-usage">
+        @if (m.useCount > 0) {
+          Used in {{ m.useCount }} {{ m.useCount === 1 ? 'reply' : 'replies' }}, last
+          {{ m.lastUsedAt | date: 'medium' }}
+        } @else {
+          Not used in a reply yet
+        }
+      </p>
+    }
+
+    <div class="actions">
+      @if (m.status === 'pending') {
+        @if (m.conflictsWith; as other) {
+          <button
+            type="button"
+            class="nova-button small primary"
+            (click)="action.emit({ kind: 'approve', replaceMemoryId: other.id })"
+            [disabled]="busy()"
+            data-testid="memory-replace"
+          >
+            Approve &amp; replace old
+          </button>
+          <button
+            type="button"
+            class="nova-button small"
+            (click)="action.emit({ kind: 'approve' })"
+            [disabled]="busy()"
+          >
+            Keep both
+          </button>
+        } @else {
+          <button
+            type="button"
+            class="nova-button small primary"
+            (click)="action.emit({ kind: 'approve' })"
+            [disabled]="busy()"
+            data-testid="memory-approve"
+          >
+            Approve
+          </button>
+        }
+        <button
+          type="button"
+          class="nova-button small"
+          (click)="action.emit({ kind: 'reject' })"
+          [disabled]="busy()"
+          data-testid="memory-reject"
+        >
+          Reject
+        </button>
+      }
+      @if (m.status !== 'rejected') {
+        <button
+          type="button"
+          class="nova-button small"
+          (click)="startEdit()"
+          [disabled]="busy()"
+          data-testid="memory-edit"
+        >
+          Edit
+        </button>
+      }
+      <button
+        type="button"
+        class="nova-button small danger"
+        (click)="action.emit({ kind: 'delete' })"
+        [disabled]="busy()"
+        data-testid="memory-delete"
+      >
+        Delete
+      </button>
+    </div>
+  }
+</article>

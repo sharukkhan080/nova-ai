@@ -1,0 +1,715 @@
+<div class="cc" [class.focus]="focusMode()">
+  @if (listOpen() || panelOpen() || assistantOpen()) {
+    <button
+      type="button"
+      class="nova-scrim"
+      [class.cc-scrim-assistant]="!listOpen() && !panelOpen()"
+      aria-label="Close panel"
+      tabindex="-1"
+      (click)="closeAll()"
+    ></button>
+  }
+
+  <aside
+    class="nova-card side nova-drawer from-left"
+    id="conversation-drawer"
+    aria-label="Conversations"
+    [class.open]="listOpen()"
+    tabindex="-1"
+    #listDrawer
+  >
+    <div class="nova-drawer-head">
+      <span>Conversations</span>
+      <button type="button" class="nova-button small" (click)="closeDrawers()">Close</button>
+    </div>
+    <nova-conversation-list
+      [conversations]="store.conversations()"
+      [state]="store.conversationsState()"
+      [activeId]="store.active()?.id ?? null"
+      (reload)="store.loadConversations()"
+      (remove)="remove($event)"
+    />
+  </aside>
+
+  <!-- Status bar: where it runs (privacy and model), voice mode and approvals. -->
+  <header class="cc-topbar">
+    <h2 class="sr-only">EVA</h2>
+    <a
+      class="cc-pill"
+      [class.cloud]="privacyNow() === 'cloud_allowed'"
+      routerLink="/settings"
+      fragment="privacy"
+      [title]="
+        (privacyNow() === 'local_only'
+          ? 'Local only: stays on this computer. '
+          : 'Cloud allowed: may be sent to Anthropic. ') + telemetry()
+      "
+      data-testid="pill-privacy"
+    >
+      <span class="dot" aria-hidden="true"></span>
+      <span data-testid="telemetry">{{ modelLabel() }}</span>
+    </a>
+    <button
+      type="button"
+      class="cc-pill voice"
+      [class.on]="voice.voiceMode()"
+      [disabled]="!voice.voiceMode() && !voice.available()"
+      [attr.aria-pressed]="voice.voiceMode()"
+      [title]="voiceModeTitle()"
+      (click)="toggleVoiceMode()"
+      data-testid="voice-mode"
+    >
+      <svg class="ico" viewBox="0 0 24 24" aria-hidden="true" focusable="false">
+        <path
+          d="M12 3a3 3 0 0 0-3 3v6a3 3 0 0 0 6 0V6a3 3 0 0 0-3-3zM5 11a7 7 0 0 0 14 0M12 18v3"
+        />
+      </svg>
+      Voice Mode <small data-testid="voice-mode-state">{{ voiceModeState() }}</small>
+    </button>
+    <button
+      type="button"
+      class="cc-pill approvals"
+      [class.alert]="pendingCount() > 0"
+      (click)="openPanel()"
+      [attr.aria-expanded]="panelOpen()"
+      aria-controls="command-panel"
+      data-testid="toggle-panel"
+    >
+      Approvals
+      <span class="value" data-testid="toggle-panel-count">{{ pendingCount() }}</span>
+      <span class="sr-only">waiting</span>
+    </button>
+  </header>
+
+  <!-- Command center: hero and the real-data cards. -->
+  <div class="cc-center" data-testid="command-center">
+    <nova-assistant-hero
+      [greeting]="greeting()"
+      [phase]="assistant.phase()"
+      [label]="assistant.label()"
+      [timezone]="timezone()"
+    />
+
+    <div class="cc-grid">
+      <nova-brief-card
+        [data]="home.briefing()"
+        [calendar]="home.calendar()"
+        [timezone]="timezone()"
+      />
+      <nova-action-center-card
+        [data]="home.pending()"
+        [names]="names()"
+        (review)="reviewAction($event)"
+        (openAll)="openPanel()"
+      />
+      <nova-planning-card [data]="home.briefing()" />
+      <nova-memory-card [data]="home.memories()" />
+      <nova-capabilities-card [data]="home.tools()" />
+      <nova-activity-card [data]="home.recent()" />
+      <nova-privacy-card [s]="privacySummary()" />
+      <nova-status-card
+        [phase]="assistant.phase()"
+        [label]="assistant.label()"
+        [detail]="blockedReason()"
+      />
+    </div>
+  </div>
+
+  <!-- The assistant: always beside the cards on desktop; a slide-over below 1200 px. -->
+  <aside
+    class="cc-panel"
+    id="assistant-panel"
+    aria-label="Assistant"
+    [class.open]="assistantOpen()"
+    [class.hero]="focusMode() && emptyChat()"
+    tabindex="-1"
+    #assistantPanel
+  >
+    <header class="topline">
+      <img class="face" [attr.data-phase]="assistant.phase()" src="brand/nova-mark.png" alt="" />
+      <div class="who">
+        <strong class="name">EVA</strong>
+        <span class="state" [attr.data-phase]="assistant.phase()">
+          <i aria-hidden="true"></i>{{ assistant.label() }}
+        </span>
+      </div>
+      <button
+        type="button"
+        class="nova-icon-button"
+        (click)="openList()"
+        [attr.aria-expanded]="listOpen()"
+        aria-controls="conversation-drawer"
+        aria-label="Conversations"
+        title="Conversations"
+        data-testid="toggle-conversations"
+      >
+        <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false">
+          <path d="M4 7h16M4 12h16M4 17h10" />
+        </svg>
+      </button>
+      <a
+        class="nova-icon-button"
+        routerLink="/"
+        [queryParams]="focusMode() ? {} : { view: 'overview' }"
+        aria-label="New conversation"
+        title="New conversation"
+        data-testid="new-conversation-quick"
+      >
+        <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false">
+          <path d="M12 5v14M5 12h14" />
+        </svg>
+      </a>
+      <button
+        type="button"
+        class="nova-icon-button"
+        (click)="toggleFocus()"
+        [attr.aria-pressed]="!focusMode()"
+        [attr.aria-label]="focusMode() ? 'Show overview' : 'Hide overview'"
+        [title]="focusMode() ? 'Show overview' : 'Hide overview'"
+        data-testid="toggle-focus"
+      >
+        <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false">
+          @if (focusMode()) {
+            <path d="M4 4h7v7H4zM13 4h7v7h-7zM4 13h7v7H4zM13 13h7v7h-7z" />
+          } @else {
+            <path d="M14 4h6v6M10 20H4v-6M20 4l-7 7M4 20l7-7" />
+          }
+        </svg>
+      </button>
+      @if (store.active()) {
+        <button
+          type="button"
+          class="nova-icon-button"
+          (click)="optionsOpen.set(!optionsOpen())"
+          [attr.aria-expanded]="optionsOpen()"
+          aria-controls="conversation-options"
+          aria-label="Conversation options"
+          title="Conversation options"
+          data-testid="conversation-options"
+        >
+          <svg class="kebab" viewBox="0 0 24 24" aria-hidden="true" focusable="false">
+            <path d="M12 5h.01M12 12h.01M12 19h.01" />
+          </svg>
+        </button>
+      }
+      <button
+        type="button"
+        class="nova-icon-button cc-panel-close"
+        (click)="closeAssistant()"
+        aria-label="Close assistant"
+        title="Close assistant"
+        data-testid="close-assistant"
+      >
+        <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false">
+          <path d="M6 6l12 12M18 6L6 18" />
+        </svg>
+      </button>
+      <div class="context">
+        @if (store.active(); as active) {
+          <h2 data-testid="conversation-title" [title]="active.title">{{ active.title }}</h2>
+          <span
+            class="privacy"
+            [class.local]="active.privacyMode === 'local_only'"
+            data-testid="privacy-badge"
+            [title]="
+              active.privacyMode === 'local_only'
+                ? 'Content never leaves this computer'
+                : 'Content may be sent to a cloud AI provider'
+            "
+            >{{ active.privacyMode === 'local_only' ? 'Local only' : 'Cloud allowed' }}</span
+          >
+          <span class="model" [title]="active.model">{{ active.model }}</span>
+        } @else {
+          <h2>New conversation</h2>
+        }
+      </div>
+    </header>
+
+    <div class="body">
+      @if (!online()) {
+        <p class="nova-alert error banner" role="status" data-testid="offline">
+          You are offline. EVA will reconnect when your network is back.
+        </p>
+      }
+      @if (store.providersState() === 'error') {
+        <p class="nova-alert error banner" role="alert">
+          Cannot reach the EVA API to list AI providers.
+          <button type="button" class="nova-button small" (click)="store.loadProviders()">
+            Retry
+          </button>
+        </p>
+      }
+      @if (pageError(); as message) {
+        <p class="nova-alert error banner" role="alert">{{ message }}</p>
+      }
+
+      @if (store.active(); as active) {
+        @if (optionsOpen()) {
+          <div
+            class="options"
+            id="conversation-options"
+            role="region"
+            aria-label="Conversation options"
+          >
+            <nova-model-select
+              inputId="active-model"
+              [providers]="store.providers()"
+              [privacyMode]="active.privacyMode"
+              [value]="{ provider: active.provider, model: active.model }"
+              [disabled]="store.busy()"
+              (changed)="store.changeModel($event)"
+            />
+            <div class="controls">
+              <label
+                class="toggle"
+                title="Add a few relevant approved memories to this conversation's prompts"
+              >
+                <input
+                  type="checkbox"
+                  [checked]="active.useMemories"
+                  (change)="store.setUseMemories($any($event.target).checked)"
+                  [disabled]="store.busy()"
+                  data-testid="use-memories"
+                />
+                Use memories
+              </label>
+              <label
+                class="toggle"
+                [title]="
+                  modelSupportsTools() || active.toolsEnabled
+                    ? 'Let the model look up your tasks, goals and reminders and propose changes for your approval'
+                    : 'This model does not support tools'
+                "
+              >
+                <input
+                  type="checkbox"
+                  [checked]="active.toolsEnabled"
+                  (change)="toggleTools($event)"
+                  [disabled]="store.busy() || (!active.toolsEnabled && !modelSupportsTools())"
+                  data-testid="tools-enabled"
+                />
+                Tools
+              </label>
+              @if (store.providersState() === 'ready' && !modelSupportsTools()) {
+                <span class="nova-muted tools-note" data-testid="tools-unsupported">
+                  This model can’t use tools.
+                </span>
+              }
+              <button
+                type="button"
+                class="nova-button small"
+                (click)="suggestMemories()"
+                [disabled]="
+                  suggesting() ||
+                  store.busy() ||
+                  store.messages().length === 0 ||
+                  blockedReason() !== null
+                "
+                data-testid="suggest-memories"
+              >
+                {{ suggesting() ? 'Looking…' : 'Suggest memories' }}
+              </button>
+              <button
+                type="button"
+                class="nova-button small"
+                (click)="suggestTasks()"
+                [disabled]="
+                  suggestingTasks() ||
+                  store.busy() ||
+                  store.messages().length === 0 ||
+                  blockedReason() !== null
+                "
+                data-testid="suggest-tasks"
+              >
+                {{ suggestingTasks() ? 'Looking…' : 'Suggest tasks' }}
+              </button>
+            </div>
+          </div>
+        }
+        @if (confirmingCloudTools()) {
+          <div
+            class="nova-alert info banner consent"
+            role="alertdialog"
+            aria-labelledby="cloud-tools-title"
+            aria-describedby="cloud-tools-text"
+            data-testid="cloud-tools-confirm"
+          >
+            <strong id="cloud-tools-title">Turn on tools for this cloud conversation?</strong>
+            <div id="cloud-tools-text">
+              <p>
+                The model ({{ active.model }}) will be able to read your tasks, goals and reminders
+                — including their titles and notes. Whatever it reads is sent to
+                <strong>Anthropic, a cloud service</strong>, as part of this conversation.
+              </p>
+              <p>
+                Changes follow your Autonomy settings (new tasks and reminders can be created at
+                once, with Undo; edits always ask). Memories marked local-only are still never sent.
+                You can turn tools off at any time.
+              </p>
+            </div>
+            <label class="always">
+              <input
+                type="checkbox"
+                [checked]="cloudToolsAlways()"
+                (change)="cloudToolsAlways.set($any($event.target).checked)"
+                data-testid="cloud-tools-always"
+              />
+              Also turn tools on for new cloud conversations (change in Settings → Autonomy)
+            </label>
+            <div class="consent-buttons">
+              <button
+                type="button"
+                class="nova-button small primary"
+                (click)="confirmCloudTools()"
+                data-testid="cloud-tools-accept"
+              >
+                Turn on and share planning data
+              </button>
+              <button
+                type="button"
+                class="nova-button small"
+                (click)="confirmingCloudTools.set(false)"
+                data-testid="cloud-tools-cancel"
+              >
+                Keep tools off
+              </button>
+            </div>
+          </div>
+        }
+        @if (taskSuggestions(); as suggestions) {
+          <nova-task-suggestions
+            [conversationId]="active.id"
+            [suggestions]="suggestions"
+            (closed)="taskSuggestions.set(null)"
+          />
+        }
+        @if (taskError(); as message) {
+          <p class="nova-alert error banner" role="alert" data-testid="task-suggest-error">
+            {{ message }}
+          </p>
+        }
+        @if (suggestResult(); as result) {
+          <p class="nova-alert info banner" role="status" data-testid="suggest-result">
+            {{ result }}
+            @if (suggestCount() > 0) {
+              <a class="nova-link" routerLink="/memory" [queryParams]="{ tab: 'pending' }"
+                >Review suggestions</a
+              >
+            }
+          </p>
+        }
+      }
+
+      @if (blockedWebsite(); as site) {
+        <p class="nova-alert info banner" role="status" data-testid="open-website">
+          EVA wants to open {{ hostOf(site) }}.
+          <a
+            class="nova-button small primary"
+            [href]="site"
+            target="_blank"
+            rel="noopener noreferrer"
+            (click)="blockedWebsite.set(null)"
+            >Open {{ hostOf(site) }}</a
+          >
+        </p>
+      }
+      @if (pendingHere() > 0 || voice.speaking()) {
+        <div class="notices">
+          @if (pendingHere() > 0) {
+            <button
+              type="button"
+              class="nova-chip alert"
+              (click)="reviewHere()"
+              data-testid="pending-notice"
+            >
+              {{ pendingHere() }} {{ pendingHere() === 1 ? 'change' : 'changes' }} awaiting your
+              approval — Review
+            </button>
+          }
+          @if (voice.speaking()) {
+            <button
+              type="button"
+              class="nova-button small"
+              (click)="voice.stopSpeaking()"
+              data-testid="stop-speaking"
+            >
+              Stop speaking
+            </button>
+          }
+        </div>
+      }
+
+      @if (store.active()) {
+        @switch (store.detailState()) {
+          @case ('loading') {
+            @if (store.messages().length === 0) {
+              <p class="center nova-muted" data-state="loading">Loading conversation…</p>
+            } @else {
+              <nova-message-thread
+                class="thread"
+                [messages]="store.messages()"
+                [busy]="store.busy()"
+                [actions]="store.actions()"
+                [toolEvents]="store.toolEvents()"
+                [names]="names()"
+                [initials]="initials()"
+                (retry)="store.retry($event)"
+                (actionChanged)="onActionChanged($event)"
+              />
+            }
+          }
+          @case ('error') {
+            <p class="center nova-alert error" role="alert" data-state="error">
+              {{ store.detailError() }}
+            </p>
+          }
+          @default {
+            @if (store.messages().length === 0) {
+              @if (focusMode()) {
+                <div class="hello" data-testid="welcome" data-state="empty">
+                  <nova-assistant-orb class="hello-orb" [phase]="assistant.phase()" />
+                  <h1>{{ greeting() }}</h1>
+                  <p class="ask">How can I help you today?</p>
+                  <p class="day" data-testid="welcome-day">{{ daySummary() }}</p>
+                </div>
+              } @else {
+                <div class="welcome" data-testid="welcome" data-state="empty">
+                  <img class="face small" src="brand/nova-avatar.png" alt="" />
+                  <div class="bubble">
+                    <p>{{ welcomeHello() }} <span aria-hidden="true">👋</span></p>
+                    <p data-testid="welcome-day">{{ daySummary() }}</p>
+                    <p>How can I help you today?</p>
+                  </div>
+                </div>
+              }
+            } @else {
+              <nova-message-thread
+                class="thread"
+                [messages]="store.messages()"
+                [busy]="store.busy()"
+                [actions]="store.actions()"
+                [toolEvents]="store.toolEvents()"
+                [names]="names()"
+                [initials]="initials()"
+                (retry)="store.retry($event)"
+                (actionChanged)="onActionChanged($event)"
+              />
+            }
+          }
+        }
+      } @else {
+        @if (focusMode()) {
+          <div class="hello" data-testid="welcome">
+            <nova-assistant-orb class="hello-orb" [phase]="assistant.phase()" />
+            <h1>{{ greeting() }}</h1>
+            <p class="ask">How can I help you today?</p>
+            <p class="day" data-testid="welcome-day">{{ daySummary() }}</p>
+          </div>
+        } @else {
+          <div class="welcome" data-testid="welcome">
+            <img class="face small" src="brand/nova-avatar.png" alt="" />
+            <div class="bubble">
+              <p>{{ welcomeHello() }} <span aria-hidden="true">👋</span></p>
+              <p data-testid="welcome-day">{{ daySummary() }}</p>
+              <p>How can I help you today?</p>
+            </div>
+          </div>
+        }
+        <div class="setup">
+          <fieldset class="privacy-choice">
+            <legend class="sr-only">Privacy</legend>
+            <label title="Stays on this computer (Ollama). Never sent to the cloud.">
+              <input
+                type="radio"
+                name="privacy"
+                value="local_only"
+                [checked]="draftPrivacy() === 'local_only'"
+                (change)="setPrivacy('local_only')"
+                data-testid="privacy-local"
+              />
+              Local only
+            </label>
+            <label title="May be sent to a cloud AI provider (Anthropic).">
+              <input
+                type="radio"
+                name="privacy"
+                value="cloud_allowed"
+                [checked]="draftPrivacy() === 'cloud_allowed'"
+                (change)="setPrivacy('cloud_allowed')"
+                data-testid="privacy-cloud"
+              />
+              Cloud allowed
+            </label>
+          </fieldset>
+          @if (store.providersState() === 'loading') {
+            <p class="nova-muted note">Checking AI providers…</p>
+          } @else {
+            <nova-model-select
+              inputId="new-model"
+              [compact]="true"
+              [providers]="store.providers()"
+              [privacyMode]="draftPrivacy()"
+              [value]="draftChoice()"
+              (changed)="chooseModel($event)"
+            />
+          }
+          <p class="nova-muted note">
+            {{
+              draftPrivacy() === 'local_only'
+                ? 'Local only: stays on this computer (Ollama).'
+                : 'Cloud allowed: may be sent to Anthropic.'
+            }}
+            Privacy can’t be changed after the conversation starts.
+          </p>
+        </div>
+      }
+    </div>
+
+    <div class="composer-area">
+      @if (showSuggestions()) {
+        <div class="suggestions" role="group" aria-label="Suggested prompts">
+          @for (prompt of prompts; track prompt.label) {
+            <button
+              type="button"
+              class="nova-chip"
+              (click)="usePrompt(prompt.text)"
+              data-testid="suggestion"
+            >
+              {{ prompt.label }}
+            </button>
+          }
+          <p class="nova-muted hint">{{ suggestionsHint() }}</p>
+        </div>
+      }
+      @if (blockedReason(); as reason) {
+        <p class="nova-alert info" role="status" data-testid="blocked-reason">{{ reason }}</p>
+      }
+      @if (store.sendError(); as message) {
+        <p class="nova-alert error" role="alert" data-testid="send-error">{{ message }}</p>
+      }
+      <nova-voice-status />
+      <nova-composer
+        [send]="sendFn"
+        [streaming]="store.streamingId() !== null"
+        [listening]="voice.listening()"
+        [voiceHint]="voice.escapeHint()"
+        [disabled]="blockedReason() !== null || (store.busy() && store.streamingId() === null)"
+        (stop)="store.stop()"
+      >
+        <!-- The assistant view: the microphone inside the composer. -->
+        @if (focusMode() && voice.settings().inputEnabled) {
+          <nova-voice-mic composerAction data-testid="composer-mic" />
+        }
+      </nova-composer>
+      <!-- The large microphone dock: in Overview, or while Voice Mode runs. -->
+      @if (
+        voice.settings().inputEnabled &&
+        (!focusMode() || voice.voiceMode() || voice.voiceModeNotice())
+      ) {
+        <div
+          class="voice-dock"
+          data-testid="voice-dock"
+          [class.listening]="voice.listening()"
+          [class.hands-free]="voice.voiceMode()"
+        >
+          <span class="wave" aria-hidden="true">
+            @for (bar of bars; track $index) {
+              <i [style.height.%]="bar"></i>
+            }
+          </span>
+          <nova-voice-mic size="large" />
+          <span class="wave right" aria-hidden="true">
+            @for (bar of bars; track $index) {
+              <i [style.height.%]="bar"></i>
+            }
+          </span>
+          <p class="dock-state" aria-hidden="true">
+            {{ dockState() }}
+          </p>
+          @if (voice.voiceMode()) {
+            <p class="dock-sub">Speak naturally, I’ll respond automatically.</p>
+            <button
+              type="button"
+              class="dock-stop"
+              (click)="voice.stopVoiceMode()"
+              data-testid="stop-voice-mode"
+            >
+              <span class="sq" aria-hidden="true"></span>Stop Listening
+            </button>
+          } @else if (voice.voiceModeNotice(); as notice) {
+            <p class="dock-sub" data-testid="voice-mode-notice">{{ notice }}</p>
+          }
+          <a
+            class="nova-icon-button dock-settings"
+            routerLink="/settings"
+            aria-label="Voice settings"
+            title="Voice settings"
+          >
+            <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false">
+              <path
+                d="M12 9a3 3 0 1 0 0 6 3 3 0 0 0 0-6zM19 12l2-1-1-3-2 .2-1.3-1.3.2-2-3-1-1 2h-1.8l-1-2-3 1 .2 2L7 7.2 5 7l-1 3 2 1v2l-2 1 1 3 2-.2 1.3 1.3-.2 2 3 1 1-2h1.8l1 2 3-1-.2-2 1.3-1.3 2 .2 1-3-2-1z"
+              />
+            </svg>
+          </a>
+        </div>
+      }
+      @if (voice.wakeListening()) {
+        <p class="dock-wake" data-testid="wake-listening">
+          <span class="ear" aria-hidden="true"></span>Listening for “Hey EVA”
+        </p>
+      } @else if (voice.wakeBlocked(); as blocked) {
+        <p class="dock-wake blocked" data-testid="wake-blocked" role="status">
+          {{ blocked }}
+          <button type="button" class="nova-link" (click)="voice.resumeWake()">Try again</button>
+        </p>
+      }
+    </div>
+  </aside>
+
+  <button
+    type="button"
+    class="cc-fab"
+    (click)="openAssistant()"
+    [attr.aria-expanded]="assistantOpen()"
+    aria-controls="assistant-panel"
+    data-testid="open-assistant"
+  >
+    <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false">
+      <path d="M4 5h16v11H9l-5 4z" />
+    </svg>
+    Talk to EVA
+  </button>
+
+  <aside
+    class="panel nova-drawer from-right"
+    id="command-panel"
+    aria-label="Approvals and activity"
+    [class.open]="panelOpen()"
+    tabindex="-1"
+    #panelDrawer
+  >
+    <div class="nova-drawer-head">
+      <span>Approvals and activity</span>
+      <button
+        type="button"
+        class="nova-button small"
+        (click)="closeDrawers()"
+        data-testid="close-panel"
+      >
+        Close
+      </button>
+    </div>
+    <nova-command-panel
+      [conversationId]="store.active()?.id ?? null"
+      [refreshKey]="store.actions()"
+      [names]="names()"
+      (actionChanged)="onActionChanged($event)"
+      (reviewHere)="reviewHere()"
+    />
+  </aside>
+
+  <p class="sr-only" role="status" data-testid="phase-announcer">{{ assistant.label() }}</p>
+
+  <!-- The big screen while EVA answers (Settings → Voice: "Big-screen replies"). -->
+  <nova-assistant-stage [pending]="pendingHere()" (review)="reviewHere()" />
+</div>

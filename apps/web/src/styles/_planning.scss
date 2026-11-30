@@ -1,0 +1,139 @@
+// Shared building blocks for the planning views (lists, rows, badges, forms).
+
+.plan-section {
+  display: grid;
+  gap: var(--nova-space-3);
+}
+
+.plan-heading {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: var(--nova-space-3);
+  margin: 0;
+  font-size: 0.8rem;
+  font-weight: 600;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: var(--nova-text-muted);
+}
+
+.plan-list {
+  display: grid;
+  gap: var(--nova-space-2);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.plan-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--nova-space-2) var(--nova-space-3);
+  padding: var(--nova-space-2) var(--nova-space-3);
+  border: 1px solid var(--nova-border);
+  border-radius: var(--nova-radius-sm);
+  background: var(--nova-surface);
+
+  &.overdue {
+    border-color: rgb(var(--nova-danger-rgb) / 55%);
+  }
+
+  &.done {
+    opacity: 0.65;
+
+    .plan-title {
+      text-decoration: line-through;
+    }
+  }
+
+  .plan-title {
+    flex: 1 1 200px;
+    min-width: 0;
+    overflow-wrap: anywhere;
+  }
+
+  .plan-actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--nova-space-1);
+  }
+}
+
+.plan-meta {
+  font-size: 0.8rem;
+  color: var(--nova-text-muted);
+}
+
+.plan-badge {
+  padding: 0 var(--nova-space-2);
+  border-radius: 999px;
+  background: rgb(var(--nova-accent-rgb) / 12%);
+  color: var(--nova-accent);
+  font-size: 0.7rem;
+  letter-spacing: 0.05em;
+  text-transform: uppercase;
+  white-space: nowrap;
+
+  &.high {
+    background: rgb(var(--nova-danger-rgb) / 15%);
+    color: var(--nova-danger);
+  }
+
+  &.overdue {
+    background: rgb(var(--nova-danger-rgb) / 15%);
+    color: var(--nova-danger);
+  }
+
+  &.done {
+    background: rgb(var(--nova-success-rgb) / 15%);
+    color: var(--nova-success);
+  }
+
+  &.warn {
+    background: rgb(var(--nova-warning-rgb) / 15%);
+    color: var(--nova-warning);
+  }
+}
+
+.plan-form {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  gap: var(--nova-space-3);
+  padding: var(--nova-space-3);
+
+  label {
+    display: grid;
+    gap: var(--nova-space-1);
+    font-size: 0.75rem;
+    color: var(--nova-text-muted);
+  }
+
+  .grow {
+    flex: 1 1 220px;
+  }
+}
+
+.plan-empty {
+  margin: 0;
+  padding: var(--nova-space-3);
+  color: var(--nova-text-muted);
+  font-size: 0.9rem;
+}
+
+.plan-progress {
+  position: relative;
+  width: 120px;
+  height: 6px;
+  border-radius: 999px;
+  background: rgb(var(--nova-accent-rgb) / 15%);
+  overflow: hidden;
+
+  span {
+    position: absolute;
+    inset: 0 auto 0 0;
+    background: var(--nova-success);
+  }
+}
