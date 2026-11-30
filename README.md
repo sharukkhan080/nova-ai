@@ -140,6 +140,7 @@ docs/GUIDE.md   Full engineering guide: every feature, setting and limitation
 - Conversations are stored unencrypted in your PostgreSQL database; connection tokens are encrypted (AES-256-GCM).
 - "Local" means the Ollama server on this machine; NOVA cannot verify what that process does with data.
 - Voice recognition has been verified with a real microphone only in Chrome on Windows.
+- The desktop layout is tuned for Segoe UI (Windows). With other system fonts the Overview cards can scroll by a few pixels at 1440 × 900.
 - Not deployed anywhere; built and tested as a local application.
 
 See [docs/GUIDE.md](docs/GUIDE.md) for the full guide, including manual test checklists.
